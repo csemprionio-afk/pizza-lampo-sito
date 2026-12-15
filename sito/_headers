@@ -1,0 +1,25 @@
+# Intestazioni di sicurezza e cache per Cloudflare Pages
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com; style-src 'self'; script-src 'self' https://apis.google.com; font-src 'self'; connect-src 'self' https://*.googleapis.com; frame-src https://www.google.com https://pizza-lampo-81991.firebaseapp.com https://accounts.google.com; form-action 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; upgrade-insecure-requests
+
+/css/*
+  Cache-Control: public, max-age=604800
+/js/*
+  Cache-Control: public, max-age=604800
+/img/*
+  Cache-Control: public, max-age=2592000
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/account*
+  X-Robots-Tag: noindex
+/ordina*
+  X-Robots-Tag: noindex
+/admin*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /ordina
+Disallow: /admin
+
+Sitemap: https://www.pizzalampoterni.it/sitemap.xml

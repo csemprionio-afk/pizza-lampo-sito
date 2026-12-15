@@ -1,0 +1,21 @@
+{
+  "name": "Pizza Lampo Terni",
+  "short_name": "Pizza Lampo",
+  "lang": "it",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#BE1A1F",
+  "theme_color": "#BE1A1F",
+  "icons": [
+    {
+      "src": "/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
