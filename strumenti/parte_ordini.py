@@ -1,6 +1,6 @@
 
 # ================= MENU (completo, con carrello) =================
-MENU_DATI = json.load(open(QUI + "/menu.json"))
+MENU_DATI = json.load(open("/home/claude/work/menu.json"))
 ALL = MENU_DATI["allergeni"]
 I_PIU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 I_CARRELLO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>'

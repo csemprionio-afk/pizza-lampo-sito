@@ -1,0 +1,228 @@
+
+# ================= MENU (completo, con carrello) =================
+MENU_DATI = json.load(open("/home/claude/work/menu.json"))
+ALL = MENU_DATI["allergeni"]
+I_PIU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
+I_CARRELLO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>'
+I_GOOGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>'
+I_UTENTE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>'
+
+def euro(v): return ("€ %.2f" % v).replace(".", ",")
+def voce_menu(v):
+    nome, ing, prezzo, al = v["n"], v.get("i", ""), v["p"], v.get("a", [])
+    al_txt = ", ".join(ALL[str(a)] for a in al) if al else "Nessuno dei 14 allergeni principali"
+    da = "da " if v.get("md") == "parti" else ""
+    testo = (nome + " " + ing).lower().replace('"', "").replace("’", "'")
+    attr = nome.replace('"', "&quot;")
+    return f"""        <li class="voce" data-testo="{testo}">
+          <div class="voce__info">
+            <span class="voce__nome">{nome}</span>
+            <span class="voce__ingredienti">{ing}</span>
+            <span class="voce__allergeni">Allergeni: {al_txt}</span>
+          </div>
+          <span class="voce__prezzo">{da}{euro(prezzo)}</span>
+          <button class="pulsante-aggiungi" type="button" data-aggiungi="{attr}" aria-label="Aggiungi {attr} al carrello">{I_PIU}</button>
+        </li>"""
+
+cat_nav = "\n".join(f'      <li><a href="#{c["id"]}">{c["nome"]}</a></li>' for c in MENU_DATI["categorie"])
+cat_html = "\n".join(f"""    <section class="categoria" id="{c['id']}">
+      <h2 class="rivela">{c['nome']}</h2>
+      <ul class="voci">
+{chr(10).join(voce_menu(v) for v in c['voci'])}
+      </ul>
+    </section>""" for c in MENU_DATI["categorie"])
+
+BARRA_CARRELLO = f"""
+<div class="barra-carrello" data-barra-carrello>
+  <a class="barra-carrello__link" href="ordina.html">
+    <span class="barra-carrello__icona">{I_CARRELLO}</span>
+    <span><strong data-pezzi>0 prodotti</strong><br><span data-totale>€ 0,00</span></span>
+    <span class="barra-carrello__vai">Ordina {I_FRECCIA}</span>
+  </a>
+</div>
+<p class="sr-only" role="status" aria-live="polite" data-annuncio-carrello></p>
+"""
+SCRIPT_ORDINI = '<script src="js/firebase-config.js" defer></script>\n<script src="js/forno.js" defer></script>\n<script src="js/servizio.js" defer></script>\n'
+
+menu = testa("Menu – Pizza Lampo Terni | Ordina online pizze da asporto",
+             "Il menu completo di Pizza Lampo a Terni: pizze speciali, rosse, bianche, focacce, calzoni, fritti e bevande. Ordina online e ritira in Via Mentana all'orario che scegli.",
+             "menu").replace("<link rel=\"stylesheet\"", "<link rel=\"stylesheet\"") + intestazione("menu.html").replace("<body>", '<body class="con-carrello">') + testata("Il menu", "Scegli, ordina, ritira", "Aggiungi le pizze al carrello, scegli l'orario di ritiro e passa in Via Mentana: la trovi calda e pronta.").replace("</p>\n    </div>\n  </section>", "</p>\n      <p class=\"pill-forno\" data-primo-ritiro hidden></p>\n    </div>\n  </section>", 1) + f"""
+  <nav class="menu-categorie" aria-label="Categorie del menu">
+    <div class="contenitore">
+      <label class="cerca"><span class="sr-only">Cerca nel menu</span><input type="search" placeholder="Cerca una pizza o un ingrediente" data-cerca-menu></label>
+      <ul>
+{cat_nav}
+      </ul>
+    </div>
+  </nav>
+
+  <div class="contenitore spazio-sotto">
+{cat_html}
+    <p class="avviso">Allergie o intolleranze? Scrivilo nelle note dell'ordine o chiamaci: ti diciamo cosa c'è in ogni prodotto. Le bevande alcoliche si vendono solo ai maggiorenni: al ritiro potremmo chiederti un documento.</p>
+  </div>
+</main>
+
+<dialog class="dialogo" data-dialogo-gusti aria-labelledby="titolo-gusti">
+  <form method="dialog" class="dialogo__corpo">
+    <h2 id="titolo-gusti" data-titolo-gusti>Scegli i gusti</h2>
+    <p>Scegli fino a <strong data-max-gusti>5</strong> gusti. Senza gusti è una Margherita.</p>
+    <div class="lista-gusti" data-lista-gusti></div>
+    <div class="dialogo__piede">
+      <span class="dialogo__prezzo" data-prezzo-gusti>€ 0,00</span>
+      <button class="pulsante pulsante--contorno" type="button" data-chiudi>Annulla</button>
+      <button class="pulsante pulsante--rosso" type="button" data-conferma-gusti>Aggiungi</button>
+    </div>
+  </form>
+</dialog>
+{BARRA_CARRELLO}""" + PIEDE.replace('<script src="js/main.js" defer></script>', '<script src="js/main.js" defer></script>\n<script src="js/menu-dati.js" defer></script>\n' + SCRIPT_ORDINI + '<script src="js/carrello.js" defer></script>\n<script src="js/disponibilita.js" defer></script>')
+scrivi("menu.html", menu)
+
+NOINDEX = '  <meta name="robots" content="noindex">\n'
+
+# ================= ORDINA =================
+ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da asporto da Pizza Lampo e scegli l'orario di ritiro.", "ordina", NOINDEX) \
+  + intestazione("").replace("<body>", '<body class="con-carrello">') + testata("Ordina online", "Il tuo ordine", "Controlla il carrello, scegli quando passare a ritirarlo e conferma. Paghi in pizzeria al ritiro.") + f"""
+  <div class="contenitore spazio-sotto ordine" data-pagina-ordina>
+    <p class="avviso avviso--prova" data-avviso-prova hidden>Modalità prova: gli ordini restano solo in questo browser e non arrivano in pizzeria.</p>
+
+    <section class="passo" aria-labelledby="passo-1">
+      <h2 id="passo-1"><span class="passo__n">1</span>Carrello</h2>
+      <div data-righe></div>
+      <div class="vuoto" data-vuoto hidden>
+        <p>Il carrello è vuoto.</p>
+        <a class="pulsante pulsante--rosso" href="menu.html">Vai al menu {I_FRECCIA}</a>
+      </div>
+      <div class="totale" data-blocco-totale><span>Totale</span><strong data-totale-ordine>€ 0,00</strong></div>
+      <label class="campo"><span>Note per la pizzeria (allergie, taglio, ecc.)</span><textarea data-note maxlength="300" rows="2"></textarea></label>
+    </section>
+
+    <section class="passo" aria-labelledby="passo-2">
+      <h2 id="passo-2"><span class="passo__n">2</span>Orario di ritiro</h2>
+      <p class="passo__aiuto" data-info-forno></p>
+      <div class="giorni" role="tablist" aria-label="Giorno di ritiro" data-giorni></div>
+      <div class="orari" data-orari aria-live="polite"></div>
+    </section>
+
+    <section class="passo" aria-labelledby="passo-3">
+      <h2 id="passo-3"><span class="passo__n">3</span>I tuoi dati</h2>
+      <div data-blocco-ospite>
+        <p>Per ordinare accedi con il tuo account Google: un tocco, nessuna password nuova. Così ritrovi i tuoi ordini e puoi rifarli.</p>
+        <a class="pulsante pulsante--google" href="account.html?vai=ordina">{I_GOOGLE}Accedi con Google</a>
+      </div>
+      <div data-blocco-profilo hidden>
+        <p>Manca solo il tuo numero di telefono.</p>
+        <a class="pulsante pulsante--rosso" href="account.html?vai=ordina">Completa i dati</a>
+      </div>
+      <div data-blocco-utente hidden>
+        <p class="riepilogo-utente"><strong data-u-nome></strong><br><span data-u-tel></span> · <span data-u-email></span></p>
+        <a class="link" href="account.html">Modifica i dati</a>
+      </div>
+    </section>
+
+    <div class="conferma">
+      <p class="conferma__riepilogo" data-riepilogo>Scegli un orario di ritiro.</p>
+      <button class="pulsante pulsante--rosso pulsante--grande" type="button" data-invia disabled>Invia l'ordine</button>
+      <p class="modulo__esito" role="alert" data-esito></p>
+      <p class="piccolo">La pizzeria conferma l'ordine in pochi secondi con il tuo numero di ritiro. Paghi in pizzeria. Dati trattati secondo l'<a href="privacy.html">informativa privacy</a>.</p>
+    </div>
+  </div>
+
+  <div class="contenitore spazio-sotto fatto" data-fatto hidden tabindex="-1">
+    <div class="fatto__scheda">
+      <div data-f-nuovo>
+        <p class="occhiello">Ordine inviato</p>
+        <h2>Aspetta un attimo…</h2>
+        <p>La pizzeria sta controllando il forno. <span class="attesa" aria-hidden="true"><i></i><i></i><i></i></span></p>
+      </div>
+      <div data-f-ok hidden>
+        <p class="occhiello">Ordine confermato</p>
+        <h2>Ci vediamo alle <span data-f-ora></span></h2>
+        <p class="fatto__codice">Il tuo numero<br><strong data-f-num></strong></p>
+        <p data-f-msg></p>
+      </div>
+      <div data-f-no hidden>
+        <p class="occhiello">Ordine non accettato</p>
+        <h2>Ci dispiace!</h2>
+        <p data-f-motivo></p>
+        <button class="pulsante pulsante--rosso" type="button" data-f-proposta hidden></button>
+      </div>
+      <ol class="stati" data-f-stati>
+        <li data-stato="nuovo">Inviato</li><li data-stato="accettato">Confermato</li><li data-stato="in_forno">In forno</li><li data-stato="pronto">Pronto</li>
+      </ol>
+      <div class="azioni"><a class="pulsante pulsante--contorno" href="account.html#ordini">I miei ordini</a><a class="pulsante pulsante--contorno" href="{MAPS}" target="_blank" rel="noopener">{I_PIN}Indicazioni</a></div>
+    </div>
+  </div>
+</main>
+""" + PIEDE.replace('<script src="js/main.js" defer></script>', '<script src="js/main.js" defer></script>\n<script src="js/menu-dati.js" defer></script>\n' + SCRIPT_ORDINI + '<script src="js/carrello.js" defer></script>\n<script src="js/ordina.js" defer></script>')
+scrivi("ordina.html", ordina)
+
+# ================= ACCOUNT =================
+account = testa("Il mio account – Pizza Lampo Terni", "Accedi o registrati per ordinare online da Pizza Lampo.", "account", NOINDEX) \
+  + intestazione("") + testata("Area cliente", "Il mio account", "Accedi per ordinare, rivedere i tuoi ordini e gestire i tuoi dati.") + f"""
+  <div class="contenitore spazio-sotto area" data-pagina-account>
+    <p class="avviso avviso--prova" data-avviso-prova hidden>Modalità prova: l'account resta solo in questo browser. Non usare una password vera.</p>
+
+    <div data-vista-ospite class="riquadro accesso-google">
+      <h2>Entra con Google</h2>
+      <p>Usiamo il tuo account Google solo per riconoscerti: niente password nuove da ricordare. Riceviamo nome, email e foto del profilo; il telefono te lo chiediamo noi, per l'ordine.</p>
+      <button class="pulsante pulsante--google" type="button" data-google>{I_GOOGLE}Accedi con Google</button>
+      <p class="modulo__esito" role="alert" data-esito-google></p>
+    </div>
+
+    <form class="riquadro modulo" data-modulo="completa" data-vista-completa hidden novalidate>
+      <h2>Ultimo passo</h2>
+      <p>Account Google: <strong data-email-google></strong></p>
+      <div class="campo"><label for="c-nome">Nome e cognome</label><input id="c-nome" name="nome" type="text" autocomplete="name" required maxlength="60"></div>
+      <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"><small>Lo vede solo la pizzeria, per avvisarti se c'è un problema con l'ordine.</small></div>
+      <div class="campo campo--consenso"><input id="c-privacy" name="privacy" type="checkbox" required><label for="c-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</label></div>
+      <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Facoltativo: voglio ricevere offerte e novità di Pizza Lampo via email. Puoi toglierlo quando vuoi.</label></div>
+      <button class="pulsante pulsante--rosso" type="submit">Salva e continua {I_FRECCIA}</button>
+      <p class="modulo__esito" role="alert"></p>
+    </form>
+
+    <div data-vista-utente hidden>
+      <div class="area__testa">
+        <h2>Ciao, <span data-u-nome></span></h2>
+        <div class="azioni"><a class="pulsante pulsante--rosso" href="menu.html">Nuovo ordine {I_FRECCIA}</a><button class="pulsante pulsante--contorno" type="button" data-esci>Esci</button></div>
+      </div>
+
+      <section id="ordini" class="area__sezione">
+        <h3>I miei ordini</h3>
+        <div data-lista-ordini><p>Caricamento…</p></div>
+      </section>
+
+      <section class="area__sezione">
+        <h3>I miei dati</h3>
+        <form class="riquadro modulo" data-modulo="profilo" novalidate>
+          <div class="campo"><label for="p-nome">Nome e cognome</label><input id="p-nome" name="nome" type="text" required maxlength="60"></div>
+          <div class="campo"><label for="p-tel">Telefono</label><input id="p-tel" name="telefono" type="tel" required maxlength="20"></div>
+          <div class="campo"><label>Email</label><input type="email" data-u-email-campo disabled></div>
+          <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Voglio ricevere offerte e novità via email.</label></div>
+          <button class="pulsante pulsante--rosso" type="submit">Salva</button>
+          <p class="modulo__esito" role="status"></p>
+        </form>
+      </section>
+
+      <section class="area__sezione">
+        <h3>Privacy</h3>
+        <div class="riquadro">
+          <p>Puoi scaricare una copia di tutti i tuoi dati o eliminare l'account. Eliminando l'account cancelliamo profilo e storico ordini.</p>
+          <div class="azioni">
+            <button class="pulsante pulsante--contorno" type="button" data-esporta>Scarica i miei dati</button>
+            <button class="pulsante pulsante--pericolo" type="button" data-elimina>Elimina account</button>
+          </div>
+          <div class="spazio-sopra" data-conferma-elimina hidden>
+            <p>Cancelliamo profilo e storico ordini. Google ti chiederà di confermare chi sei.</p>
+            <button class="pulsante pulsante--pericolo" type="button">Elimina definitivamente</button>
+            <p class="modulo__esito" role="alert"></p>
+          </div>
+          <pre class="esportazione" data-esportazione hidden></pre>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+""" + PIEDE.replace('<script src="js/main.js" defer></script>', '<script src="js/main.js" defer></script>\n<script src="js/menu-dati.js" defer></script>\n' + SCRIPT_ORDINI + '<script src="js/carrello.js" defer></script>\n<script src="js/account.js" defer></script>')
+scrivi("account.html", account)
+
+

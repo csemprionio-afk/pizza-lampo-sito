@@ -30,7 +30,7 @@
       });
       return b;
     },
-    /* si possono inviare ordini dal sito adesso? (dati.js → ordiniOnline, es. 18:30–22:30) */
+    /* si possono inviare ordini dal sito adesso? (dati.js → ordiniOnline, es. 17:00–22:30) */
     finestraOrdini: function () {
       var O = (window.PIZZA_LAMPO || {}).ordiniOnline; if (!O) return { aperta: true };
       var m = function (hhmm) { var p = hhmm.split(":"); return +p[0] * 60 + +p[1]; }, n = new Date(), mm = n.getHours() * 60 + n.getMinutes();

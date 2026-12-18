@@ -21,7 +21,7 @@ window.PIZZA_LAMPO = {
     dom: [["19:30", "22:30"]]
   },
   /* ORDINI DAL SITO: si possono inviare in questa fascia; fuori, il sito dice di chiamare. */
-  ordiniOnline: ["18:30", "22:30"],
+  ordiniOnline: ["17:00", "22:30"],
   /* orari di ritiro proposti sul sito (dentro gli orari del locale) */
   ritiro: ["19:30", "22:30"],
   /* MODULO CONTATTI

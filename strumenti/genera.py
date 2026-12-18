@@ -11,7 +11,7 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Pizza+Lampo+Via+Mentana+
 MAPS_EMBED = "https://www.google.com/maps?q=Pizza+Lampo+Via+Mentana+32%2FA+Terni&output=embed"
 RECENSIONI = "https://share.google/dyxHJTzcALgBbcPX9"
 PIVA, EMAIL = "01735880559", "eaglecompanysrls1@gmail.com"
-VER = "14"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
+VER = "15"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
 
 # ---------- icone ----------
 I_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
@@ -246,7 +246,7 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
             <a class="pulsante pulsante--arancio" href="menu.html">Ordina online {I_FRECCIA}</a>
             <a class="pulsante pulsante--contorno" href="tel:{TEL_LINK}" data-telefono>{I_TEL}Chiama lo {TEL}</a>
           </div>
-          <p class="volo__orari">Ordini online dalle 18:30 alle 22:30 <span aria-hidden="true">·</span> In pizzeria dalle 19:30 alle 22:30</p>
+          <p class="volo__orari">Ordini online dalle 17:00 alle 22:30 <span aria-hidden="true">·</span> In pizzeria dalle 19:30 alle 22:30</p>
           <p class="volo__stato"><span class="stato" data-stato-apertura>Orari in aggiornamento · chiamaci</span><span class="pill-forno" data-primo-ritiro hidden></span></p>
         </div>
         <p class="volo__passo volo__parola" data-da="0.24" data-a="0.46"><span>Impasto</span><small>che riposa il tempo giusto</small></p>
@@ -373,7 +373,7 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
           <li class="rivela" data-ritardo="1"><span>2</span><p><strong>Scegli l'orario</strong> in cui passare.</p></li>
           <li class="rivela" data-ritardo="2"><span>3</span><p><strong>Ritiri al banco</strong> la pizza appena uscita dal forno.</p></li>
         </ol>
-        <p class="rivela">Ordina online dalle 18:30 alle 22:30, oppure chiamaci allo <a href="tel:{TEL_LINK}" data-telefono>{TEL}</a>.</p>
+        <p class="rivela">Ordina online dalle 17:00 alle 22:30, oppure chiamaci allo <a href="tel:{TEL_LINK}" data-telefono>{TEL}</a>.</p>
         <div class="azioni rivela">
           <a class="pulsante pulsante--arancio" href="menu.html">Ordina online {I_FRECCIA}</a>
           <a class="pulsante pulsante--contorno" href="tel:{TEL_LINK}" data-telefono>{I_TEL}Chiama</a>
@@ -437,7 +437,7 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
       </div>
       <div class="racconto__corpo">
         <details class="domanda rivela"><summary>Fate pizza a domicilio a Terni?</summary><p>No, siamo una pizzeria da asporto. Ordini online o per telefono, scegli l'orario e passi a ritirarla calda in Via Mentana 32/A.</p></details>
-        <details class="domanda rivela"><summary>Che orari avete?</summary><p>In pizzeria ti aspettiamo tutti i giorni dalle 19:30 alle 22:30. Online puoi ordinare dalle 18:30 alle 22:30.</p></details>
+        <details class="domanda rivela"><summary>Che orari avete?</summary><p>In pizzeria ti aspettiamo tutti i giorni dalle 19:30 alle 22:30. Online puoi ordinare dalle 17:00 alle 22:30.</p></details>
         <details class="domanda rivela"><summary>Avete la pizza senza glutine?</summary><p>Sì, abbiamo un impasto senza glutine. Lo prepariamo però in un locale dove si usa farina di grano, quindi non è adatto ai celiaci.</p></details>
         <details class="domanda rivela"><summary>Si può mangiare in pizzeria?</summary><p>Pizza Lampo è pensata per l'asporto: entri, ordini o ritiri e porti la cena a casa.</p></details>
         <details class="domanda rivela"><summary>Fate la pizza al metro?</summary><p>Sì, insieme alla pizza famiglia. Sono perfette per gruppi e feste in casa.</p></details>
