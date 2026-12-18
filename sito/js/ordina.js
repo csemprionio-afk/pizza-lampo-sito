@@ -67,7 +67,12 @@
     var n = bis.tonde + bis.fam + bis.metro;
     $("[data-info-forno]").textContent = "Orari calcolati in diretta dal forno della pizzeria" + (n ? " per " + n + (n === 1 ? " pizza." : " pizze.") : ".");
     if (!lista.length) { box.innerHTML = '<p class="nota-orari">Nessun orario di ritiro per questo giorno.</p>'; oraScelta = 0; return aggiornaConferma(); }
-    if (oraScelta && !lista.some(function (o) { return o.t === oraScelta && o.ok; })) oraScelta = 0;
+    if (oraScelta && !lista.some(function (o) { return o.t === oraScelta && o.ok; })) {
+      /* l'orario scelto si è appena riempito (altri ordini o la cassa): lo diciamo, non lo togliamo in silenzio */
+      var es = $("[data-esito]"); es.className = "modulo__esito errore";
+      es.textContent = "L'orario delle " + F.ora(oraScelta) + " si è appena riempito: scegline un altro qui sopra.";
+      oraScelta = 0;
+    }
     /* consigliato: il primo orario in cui il forno ha ancora spazio largo; se non c'è, il primo possibile */
     var possibili = lista.filter(function (o) { return o.ok; });
     var primo = possibili.filter(function (o) { return o.livello === "libero"; })[0] || possibili[0];
@@ -140,7 +145,16 @@
 
   $("[data-invia]").addEventListener("click", function () {
     var esito = $("[data-esito]"); esito.textContent = "";
-    invio = true; aggiornaConferma(); $("[data-invia]").textContent = "Invio in corso…";
+    invio = true; aggiornaConferma(); $("[data-invia]").textContent = "Controllo il forno…";
+    /* un attimo prima di inviare rileggo il forno: se l'orario si è riempito, il cliente lo sceglie di nuovo */
+    var controllo = PL.ricontrolla ? PL.ricontrolla().catch(function () {}) : Promise.resolve();
+    controllo.then(function () {
+      if (!oraScelta) { invio = false; $("[data-invia]").textContent = "Invia l'ordine"; aggiornaConferma(); return; }
+      $("[data-invia]").textContent = "Invio in corso…";
+      invia(esito);
+    });
+  });
+  function invia(esito) {
     PL.inviaOrdine({ righe: C.perOrdine(), due: oraScelta, note: $("[data-note]").value.trim().slice(0, 300), totaleStimato: Math.round(C.totale() * 100) / 100 }).then(function (r) {
       C.svuota();
       pagina.hidden = true; fatto.hidden = false; fatto.focus(); window.scrollTo(0, 0);
@@ -149,7 +163,7 @@
     }).catch(function (e) {
       esito.className = "modulo__esito errore"; esito.textContent = PL.errore(e);
     }).finally(function () { invio = false; $("[data-invia]").textContent = "Invia l'ordine"; aggiornaConferma(); });
-  });
+  }
 
   /* ---------- Avvio ---------- */
   var q = +new URLSearchParams(location.search).get("ora"); if (q) oraScelta = q;

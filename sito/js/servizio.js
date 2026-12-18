@@ -184,10 +184,14 @@
       function giro() {
         fetch("/api/sito", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : ultimo === undefined ? null : ultimo; })
           .catch(function () { return ultimo === undefined ? null : ultimo; })
-          .then(function (d) { if (fermo) return; ultimo = d; cb(d); t = setTimeout(giro, document.hidden ? 60000 : 20000); });
+          .then(function (d) { if (fermo) return; ultimo = d; cb(d); clearTimeout(t); t = setTimeout(giro, document.hidden ? 60000 : 10000); });
       }
+      /* quando il cliente torna sulla pagina, il forno si rilegge subito */
+      function torna() { if (!document.hidden && !fermo) { clearTimeout(t); giro(); } }
+      document.addEventListener("visibilitychange", torna);
+      M.ricontrolla = function () { return new Promise(function (ok) { var cb0 = cb; cb = function (d) { cb = cb0; cb0(d); ok(d); }; clearTimeout(t); giro(); }); };
       giro();
-      return function () { fermo = true; clearTimeout(t); };
+      return function () { fermo = true; clearTimeout(t); document.removeEventListener("visibilitychange", torna); };
     };
     M.inviaOrdine = function (o) {
       var u = auth.currentUser, p = utente; if (!u) return Promise.reject("permission-denied");
@@ -247,4 +251,6 @@
   window.PL.accessi = (CFG.accessi && CFG.accessi.length ? CFG.accessi : ["google"]);
   /* non serve avviare Firebase per leggere menu e orari */
   window.PL.disponibilita = function (cb) { return motore.disponibilita(cb); };
+  /* rilegge subito il forno (prima di inviare); nella prova non serve */
+  window.PL.ricontrolla = function () { return motore.ricontrolla ? motore.ricontrolla() : Promise.resolve(); };
 })();

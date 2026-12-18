@@ -59,8 +59,9 @@ async function leggi(url, secondi, ctx) {
 }
 
 async function apiSito(ctx) {
-  const d = await leggi(BASE + "pub/sito?key=" + CHIAVE, 15, ctx);
-  return json(d && d.fields ? oggetto(d.fields) : null, 200, 10);
+  /* forno quasi in diretta: al massimo 5 secondi di ritardo */
+  const d = await leggi(BASE + "pub/sito?key=" + CHIAVE, 5, ctx);
+  return json(d && d.fields ? oggetto(d.fields) : null, 200, 0);
 }
 
 async function apiFoto(ctx) {
