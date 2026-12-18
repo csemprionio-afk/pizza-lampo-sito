@@ -42,7 +42,7 @@
         var d = new Date(g.d), diff = Math.round((g.d - o0) / 864e5);
         /* ogni fascia arriva come {t,n,f,m} (Firestore non accetta liste dentro liste); accetta anche il vecchio [t,n,f,m] */
         var s = (g.s || []).map(function (x) { return Array.isArray(x) ? x : [x.t, x.n, x.f, x.m]; });
-        /* solo gli orari di ritiro del locale (dati.js → ritiro), es. 19:30–22:30 */
+        /* solo gli orari di ritiro del locale (dati.js → ritiro); se è null decide solo la cassa */
         var R = (window.PIZZA_LAMPO || {}).ritiro;
         if (R) { var m = function (hhmm) { var p = hhmm.split(":"); return +p[0] * 60 + +p[1]; }, da = m(R[0]), a = m(R[1]);
           s = s.filter(function (x) { var t = new Date(x[0]), mm = t.getHours() * 60 + t.getMinutes(); return mm >= da && mm <= a; }); }
@@ -52,7 +52,8 @@
     /* orari di un giorno per questo carrello */
     orari: function (giorno, b) {
       var adesso = Date.now();
-      return giorno.s.filter(function (s) { return s[0] > adesso + 15 * 60000; }).map(function (s) {
+      /* stesso anticipo della cassa (20 minuti tra adesso e il ritiro) */
+      return giorno.s.filter(function (s) { return s[0] >= adesso + 20 * 60000; }).map(function (s) {
         /* stima: una famiglia vale circa 2 tonde, una metro circa 3; la cassa poi controlla con precisione */
         var ok = s[1] >= b.tonde + 2 * b.fam + 3 * b.metro && (!b.fam || s[2]) && (!b.metro || (s[3] && b.metro <= 1));
         var liberi = s[1];
