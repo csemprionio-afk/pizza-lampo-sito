@@ -44,10 +44,55 @@ BARRA_CARRELLO = f"""
 """
 SCRIPT_ORDINI = '<script src="js/firebase-config.js" defer></script>\n<script src="js/forno.js" defer></script>\n<script src="js/servizio.js" defer></script>\n'
 
+_P0 = MENU_DATI["categorie"][0]["voci"][0]
+_ALL0 = ", ".join(MENU_DATI["allergeni"][str(x)] if isinstance(MENU_DATI["allergeni"], dict) else MENU_DATI["allergeni"][x] for x in _P0.get("a", []))
+_N0 = len(MENU_DATI["categorie"][0]["voci"])
+VETRINA = f"""
+<main id="contenuto">
+  <section class="vetrina" aria-label="Le nostre pizze, una alla volta" data-vetrina>
+    <div class="contenitore vetrina__griglia">
+      <div class="vetrina__testa">
+        <h1 class="vetrina__h1">Il menu di Pizza Lampo <span>Scegli, ordina, ritira</span></h1>
+        <p class="pill-forno" data-primo-ritiro></p>
+        <div class="vetrina__tipi" data-vt-cat aria-label="Tipi di pizza" role="group"><button type="button" class="vetrina__tipo-btn" data-tipo="speciali" aria-pressed="true">Speciali Lampo</button><button type="button" class="vetrina__tipo-btn" data-tipo="base" aria-pressed="false">Base</button><button type="button" class="vetrina__tipo-btn" data-tipo="rosse" aria-pressed="false">Rosse</button><button type="button" class="vetrina__tipo-btn" data-tipo="bianche" aria-pressed="false">Bianche</button><button type="button" class="vetrina__tipo-btn" data-tipo="focacce" aria-pressed="false">Focacce</button><button type="button" class="vetrina__tipo-btn" data-tipo="calzoni" aria-pressed="false">Calzoni</button><button type="button" class="vetrina__tipo-btn" data-tipo="focu" aria-pressed="false">Sotto lu focu</button><button type="button" class="vetrina__tipo-btn" data-tipo="dolci" aria-pressed="false">Dolci</button></div>
+      </div>
+      <div class="vetrina__testo">
+        <div class="vetrina__scheda" data-vt-testo aria-live="polite">
+          <p class="vetrina__dove"><span data-vt-tipo>Speciali Lampo</span> <span aria-hidden="true">·</span> <span data-vt-pos>01 / {_N0:02d}</span></p>
+          <h2 class="vetrina__nome" data-vt-nome>{_P0["n"]}</h2>
+          <p class="vetrina__ing" data-vt-ing>{_P0["i"]}</p>
+          <p class="vetrina__all" data-vt-all>Allergeni: {_ALL0}</p>
+        </div>
+        <div class="vetrina__azioni">
+          <strong class="vetrina__prezzo" data-vt-prezzo>{_eur(_P0["p"])}</strong>
+          <button class="pulsante pulsante--rosso vetrina__aggiungi" type="button" data-vt-aggiungi data-aggiungi="{_P0["n"]}">{I_PIU}Aggiungi</button>
+          <button class="pulsante pulsante--contorno" type="button" data-vt-ing-btn>Ingredienti</button>
+        </div>
+        <div class="vetrina__nav">
+          <button class="vetrina__freccia vetrina__freccia--testo" type="button" data-vt-prec aria-label="Pizza precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button class="vetrina__freccia vetrina__freccia--testo" type="button" data-vt-succ aria-label="Pizza successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <a class="vetrina__tutto" href="#menu-lista">Tutto il menu, con la ricerca</a>
+        </div>
+        <div class="vetrina__ordine" data-vt-ok hidden role="status">
+          <strong>Il tuo ordine</strong> <span data-vt-ok-n></span> · <span data-vt-ok-tot></span>
+          <a class="pulsante pulsante--arancio" href="ordina.html">Vai all'ordine</a>
+        </div>
+      </div>
+      <div class="vetrina__palco" data-vt-palco>
+        <canvas class="vetrina__dopo" data-vt-dopo aria-hidden="true" hidden></canvas>
+        <canvas class="vetrina__pizza" data-vt-c1 aria-hidden="true"></canvas>
+        <canvas class="vetrina__pizza" data-vt-c2 aria-hidden="true"></canvas>
+        <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--sx" type="button" data-vt-prec aria-label="Pizza precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--dx" type="button" data-vt-succ aria-label="Pizza successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="vetrina__nota">Disegno illustrativo, fatto dagli ingredienti</p>
+      </div>
+    </div>
+  </section>
+"""
 menu = testa("Menu – Pizza Lampo Terni | Ordina online pizze da asporto",
              "Il menu completo di Pizza Lampo a Terni: pizze speciali, rosse, bianche, focacce, calzoni, fritti e bevande. Ordina online e ritira in Via Mentana all'orario che scegli.",
-             "menu").replace("<link rel=\"stylesheet\"", "<link rel=\"stylesheet\"") + intestazione("menu.html").replace("<body>", '<body class="con-carrello">') + testata("Il menu", "Scegli, ordina, ritira", "Aggiungi le pizze al carrello, scegli l'orario di ritiro e passa in Via Mentana: la trovi calda e pronta.").replace("</p>\n    </div>\n    <div class=\"lampino-testata", "</p>\n      <p class=\"pill-forno\" data-primo-ritiro hidden></p>\n    </div>\n    <div class=\"lampino-testata", 1) + f"""
-  <nav class="menu-categorie" aria-label="Categorie del menu">
+             "menu").replace("<link rel=\"stylesheet\"", "<link rel=\"stylesheet\"") + intestazione("menu.html").replace("<body>", '<body class="con-carrello">') + VETRINA + f"""
+  <nav class="menu-categorie" id="menu-lista" aria-label="Categorie del menu">
     <div class="contenitore">
       <label class="cerca"><span class="sr-only">Cerca nel menu</span><input type="search" placeholder="Cerca una pizza o un ingrediente" data-cerca-menu></label>
       <ul>
@@ -75,7 +120,7 @@ menu = testa("Menu – Pizza Lampo Terni | Ordina online pizze da asporto",
     </div>
   </form>
 </dialog>
-{BARRA_CARRELLO}""" + PIEDE.replace('<script src="js/main.js" defer></script>', '<script src="js/main.js" defer></script>\n<script src="js/menu-dati.js" defer></script>\n' + SCRIPT_ORDINI + '<script src="js/carrello.js" defer></script>\n<script src="js/disponibilita.js" defer></script>')
+{BARRA_CARRELLO}""" + PIEDE.replace('<script src="js/main.js" defer></script>', '<script src="js/main.js" defer></script>\n<script src="js/menu-dati.js" defer></script>\n' + SCRIPT_ORDINI + '<script src="js/carrello.js" defer></script>\n<script src="js/pizza-disegno.js" defer></script>\n<script src="js/vetrina.js" defer></script>\n<script src="js/disponibilita.js" defer></script>')
 scrivi("menu.html", menu)
 
 NOINDEX = '  <meta name="robots" content="noindex">\n'

@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=12">
+  <link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body class="con-carrello">
 <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
@@ -53,18 +53,47 @@
 </header>
 
 <main id="contenuto">
-  <section class="testata">
-    <div class="contenitore">
-      <div class="tacche tacche--anim" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <p class="occhiello">Il menu</p>
-      <h1>Scegli, ordina, ritira</h1>
-      <p>Aggiungi le pizze al carrello, scegli l'orario di ritiro e passa in Via Mentana: la trovi calda e pronta.</p>
-      <p class="pill-forno" data-primo-ritiro hidden></p>
+  <section class="vetrina" aria-label="Le nostre pizze, una alla volta" data-vetrina>
+    <div class="contenitore vetrina__griglia">
+      <div class="vetrina__testa">
+        <h1 class="vetrina__h1">Il menu di Pizza Lampo <span>Scegli, ordina, ritira</span></h1>
+        <p class="pill-forno" data-primo-ritiro></p>
+        <div class="vetrina__tipi" data-vt-cat aria-label="Tipi di pizza" role="group"><button type="button" class="vetrina__tipo-btn" data-tipo="speciali" aria-pressed="true">Speciali Lampo</button><button type="button" class="vetrina__tipo-btn" data-tipo="base" aria-pressed="false">Base</button><button type="button" class="vetrina__tipo-btn" data-tipo="rosse" aria-pressed="false">Rosse</button><button type="button" class="vetrina__tipo-btn" data-tipo="bianche" aria-pressed="false">Bianche</button><button type="button" class="vetrina__tipo-btn" data-tipo="focacce" aria-pressed="false">Focacce</button><button type="button" class="vetrina__tipo-btn" data-tipo="calzoni" aria-pressed="false">Calzoni</button><button type="button" class="vetrina__tipo-btn" data-tipo="focu" aria-pressed="false">Sotto lu focu</button><button type="button" class="vetrina__tipo-btn" data-tipo="dolci" aria-pressed="false">Dolci</button></div>
+      </div>
+      <div class="vetrina__testo">
+        <div class="vetrina__scheda" data-vt-testo aria-live="polite">
+          <p class="vetrina__dove"><span data-vt-tipo>Speciali Lampo</span> <span aria-hidden="true">·</span> <span data-vt-pos>01 / 12</span></p>
+          <h2 class="vetrina__nome" data-vt-nome>Pizza Lampo</h2>
+          <p class="vetrina__ing" data-vt-ing>Pomodoro, mozzarella, friggitelli, salame piccante, pancetta</p>
+          <p class="vetrina__all" data-vt-all>Allergeni: Glutine, Latte</p>
+        </div>
+        <div class="vetrina__azioni">
+          <strong class="vetrina__prezzo" data-vt-prezzo>€ 9,50</strong>
+          <button class="pulsante pulsante--rosso vetrina__aggiungi" type="button" data-vt-aggiungi data-aggiungi="Pizza Lampo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Aggiungi</button>
+          <button class="pulsante pulsante--contorno" type="button" data-vt-ing-btn>Ingredienti</button>
+        </div>
+        <div class="vetrina__nav">
+          <button class="vetrina__freccia vetrina__freccia--testo" type="button" data-vt-prec aria-label="Pizza precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button class="vetrina__freccia vetrina__freccia--testo" type="button" data-vt-succ aria-label="Pizza successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          <a class="vetrina__tutto" href="#menu-lista">Tutto il menu, con la ricerca</a>
+        </div>
+        <div class="vetrina__ordine" data-vt-ok hidden role="status">
+          <strong>Il tuo ordine</strong> <span data-vt-ok-n></span> · <span data-vt-ok-tot></span>
+          <a class="pulsante pulsante--arancio" href="ordina.html">Vai all'ordine</a>
+        </div>
+      </div>
+      <div class="vetrina__palco" data-vt-palco>
+        <canvas class="vetrina__dopo" data-vt-dopo aria-hidden="true" hidden></canvas>
+        <canvas class="vetrina__pizza" data-vt-c1 aria-hidden="true"></canvas>
+        <canvas class="vetrina__pizza" data-vt-c2 aria-hidden="true"></canvas>
+        <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--sx" type="button" data-vt-prec aria-label="Pizza precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+        <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--dx" type="button" data-vt-succ aria-label="Pizza successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="vetrina__nota">Disegno illustrativo, fatto dagli ingredienti</p>
+      </div>
     </div>
-    <div class="lampino-testata lampino-vola"><svg class="lampino" viewBox="0 0 100 140" aria-hidden="true"><path d="M30 70 Q16 64 12 50" stroke="#FFD23F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M72 62 Q86 58 90 44" stroke="#FFD23F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 4 L16 78 H44 L34 132 L84 54 H56 Z" fill="#FFD23F" stroke="#0E1630" stroke-width="4" stroke-linejoin="round"/><circle cx="37" cy="68" r="3.2" fill="#FF8A6B"/><circle cx="65" cy="65" r="3.2" fill="#FF8A6B"/><g class="eyes"><ellipse cx="44" cy="60" rx="4" ry="5.5" fill="#0E1630"/><ellipse cx="58" cy="58" rx="4" ry="5.5" fill="#0E1630"/><circle cx="45.4" cy="58" r="1.3" fill="#fff"/><circle cx="59.4" cy="56" r="1.3" fill="#fff"/></g><path d="M45 70 Q51 77 58 69" stroke="#0E1630" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
   </section>
 
-  <nav class="menu-categorie" aria-label="Categorie del menu">
+  <nav class="menu-categorie" id="menu-lista" aria-label="Categorie del menu">
     <div class="contenitore">
       <label class="cerca"><span class="sr-only">Cerca nel menu</span><input type="search" placeholder="Cerca una pizza o un ingrediente" data-cerca-menu></label>
       <ul>
@@ -1472,13 +1501,15 @@
   <a class="pulsante pulsante--rosso" href="menu.html">Ordina online</a>
 </div>
 
-<script src="js/dati.js?v=12" defer></script>
-<script src="js/main.js?v=12" defer></script>
-<script src="js/menu-dati.js?v=12" defer></script>
-<script src="js/firebase-config.js?v=12" defer></script>
-<script src="js/forno.js?v=12" defer></script>
-<script src="js/servizio.js?v=12" defer></script>
-<script src="js/carrello.js?v=12" defer></script>
-<script src="js/disponibilita.js?v=12" defer></script>
+<script src="js/dati.js?v=13" defer></script>
+<script src="js/main.js?v=13" defer></script>
+<script src="js/menu-dati.js?v=13" defer></script>
+<script src="js/firebase-config.js?v=13" defer></script>
+<script src="js/forno.js?v=13" defer></script>
+<script src="js/servizio.js?v=13" defer></script>
+<script src="js/carrello.js?v=13" defer></script>
+<script src="js/pizza-disegno.js?v=13" defer></script>
+<script src="js/vetrina.js?v=13" defer></script>
+<script src="js/disponibilita.js?v=13" defer></script>
 </body>
 </html>

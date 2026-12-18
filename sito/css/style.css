@@ -544,8 +544,9 @@ p { margin: 0 0 1em; }
 .cresci__fisso { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; }
 .cresci__media {
   --c: var(--cresci, 0);
-  width: calc(58% + 42% * var(--c)); height: calc(48% + 52% * var(--c));
-  border-radius: calc(28px * (1 - var(--c)));
+  /* cresce con clip-path: la grandezza vera non cambia, così la pagina non "salta" (CLS) */
+  width: 100%; height: 100%;
+  clip-path: inset(calc(26% * (1 - var(--c))) calc(21% * (1 - var(--c))) round calc(28px * (1 - var(--c))));
   overflow: hidden; position: relative;
 }
 .cresci__media video, .cresci__media img { width: 100%; height: 100%; object-fit: cover; }
@@ -614,7 +615,8 @@ p { margin: 0 0 1em; }
   .js .volo__parola { display: none; }
   .cresci, .orizzontale { height: auto !important; }
   .cresci__fisso, .orizzontale__fisso { position: relative; height: auto; padding-block: 4rem; }
-  .cresci__media { width: 90%; height: 60vh; }
+  .cresci__media { width: 90%; height: 60vh; clip-path: none; border-radius: 28px; }
+  .cresci__media img.cresci__foto { scale: 1; }
   .cresci__titolo { position: relative; opacity: 1; left: auto; transform: none; margin: 2rem auto 0; }
   .orizzontale__binario { overflow-x: auto; width: auto; }
   .js .testo-riempi .parola { color: var(--marrone); }
@@ -647,7 +649,7 @@ p { margin: 0 0 1em; }
 .voce { grid-template-columns: 1fr auto auto; align-items: center; gap: .3rem 1rem; }
 .voce__info { display: grid; gap: .15rem; }
 .voce__ingredienti { grid-column: auto; }
-.voce__allergeni { font-size: .82rem; color: #8a7466; }
+.voce__allergeni { font-size: .82rem; color: #6f5a4b; }
 .pulsante-aggiungi {
   width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
   background: var(--rosso); color: var(--bianco); display: grid; place-items: center;
@@ -1206,10 +1208,10 @@ details summary { cursor: pointer; font-weight: 800; }
 .cresci__media { background: var(--notte); }
 .cresci__media img.cresci__sfondo { position: absolute; inset: -8%; width: 116%; height: 116%; max-width: none; object-fit: cover; filter: blur(10px) brightness(.5) saturate(1.2); animation: none; }
 .cresci__media img.cresci__foto { position: absolute; left: 50%; top: 53%; width: auto; height: auto; max-width: 92%; max-height: 76%;
-  transform: translate(-50%, -50%); object-fit: contain; border-radius: 22px;
+  translate: -50% -50%; transform: none; object-fit: contain; border-radius: 22px;
   box-shadow: 0 30px 80px -20px rgba(0,0,0,.85), 0 0 0 1px rgba(255, 233, 214, .14);
   animation: forno-respira 14s ease-in-out infinite alternate; }
-@keyframes forno-respira { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-50%, -50%) scale(1.03); } }
+@keyframes forno-respira { from { transform: scale(1); } to { transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) { .cresci__media img.cresci__foto { animation: none; } }
 .cresci__titolo { z-index: 2; }
 .ora.ora--consigliata:not(.scelta) { box-shadow: 0 0 0 3px var(--arancio); }
@@ -1219,3 +1221,120 @@ details summary { cursor: pointer; font-weight: 800; }
 .riga-azione:hover { border-color: var(--rosso); color: var(--rosso); }
 .riga-azione--elimina { color: var(--rosso-scuro); border-color: rgba(180, 30, 30, .3); }
 .riga-azione:focus-visible { outline: 3px solid var(--arancio); outline-offset: 2px; }
+.sezione--scura .punto h3 { color: var(--marrone); }
+
+/* =========================================================
+   20. Vetrina delle pizze (menu): una pizza alla volta
+   ========================================================= */
+.vetrina { position: relative; overflow: hidden; color: var(--crema);
+  background: radial-gradient(70% 90% at 74% 52%, #5A2A17 0%, #2A1610 46%, var(--notte) 100%);
+  padding-block: clamp(1.6rem, 4vw, 3rem) clamp(2rem, 5vw, 3.4rem); }
+.vetrina::after { content: ""; position: absolute; inset: auto 0 0 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(242,162,58,.35), transparent); }
+.vetrina__griglia { display: grid; gap: clamp(1rem, 3vw, 3rem); align-items: center; }
+@media (min-width: 900px) { .vetrina__griglia { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: min(640px, 76vh); } .vetrina__tipi { flex-wrap: wrap; overflow: visible; } }
+.vetrina__h1 { font-family: var(--font-corpo, inherit); font-size: .82rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--arancio); margin: 0 0 .6rem; line-height: 1.4; }
+.vetrina__h1 span { color: rgba(255,248,238,.7); font-weight: 600; letter-spacing: .08em; margin-left: .4rem; }
+.vetrina .pill-forno { margin: 0 0 1rem; background: rgba(0,0,0,.3); color: var(--crema); border-color: rgba(255,248,238,.3); }
+.vetrina__tipi { display: flex; gap: .45rem; overflow-x: auto; padding: .2rem .1rem .6rem; margin-bottom: .6rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity; }
+.vetrina__tipi::-webkit-scrollbar { display: none; }
+.vetrina__tipo-btn { flex: none; scroll-snap-align: start; font: inherit; font-size: .92rem; font-weight: 700; min-height: 2.75rem; padding: .5rem 1rem; border-radius: var(--raggio-pillola); cursor: pointer;
+  background: rgba(255,248,238,.07); color: var(--crema); border: 1.5px solid rgba(255,248,238,.22); transition: background .2s, color .2s, border-color .2s; }
+.vetrina__tipo-btn:hover { border-color: var(--arancio); }
+.vetrina__tipo-btn[aria-pressed="true"] { background: var(--arancio); color: var(--marrone); border-color: var(--arancio); }
+.vetrina__tipo-btn:focus-visible, .vetrina__freccia:focus-visible, .vetrina__tutto:focus-visible { outline: 3px solid #FFE9D6; outline-offset: 3px; }
+.vetrina__dove { margin: .4rem 0 .2rem; font-size: .9rem; font-weight: 700; color: rgba(255,248,238,.72); letter-spacing: .04em; }
+.vetrina__nome { font-family: var(--font-titoli); font-size: clamp(2.6rem, 7vw, 5.2rem); line-height: .95; margin: 0 0 .7rem; color: #FFF4E6; text-transform: uppercase; overflow-wrap: anywhere; }
+.vetrina__ing { font-family: var(--font-corsivo); font-style: italic; font-size: clamp(1.08rem, 1.7vw, 1.3rem); line-height: 1.5; color: #FFE9D6; margin: 0 0 .5rem; max-width: 40ch; min-height: 3em; }
+.vetrina__all { font-size: .88rem; color: rgba(255,248,238,.78); margin: 0 0 1.2rem; }
+.vetrina__azioni { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1rem; }
+.vetrina__prezzo { font-family: var(--font-titoli); font-size: clamp(2rem, 4vw, 2.6rem); color: var(--arancio); margin-right: .4rem; min-width: 4.2ch; }
+.vetrina__aggiungi svg { width: 1.15em; height: 1.15em; }
+.vetrina .pulsante--contorno { color: var(--crema); }
+.vetrina__aggiungi[disabled] { opacity: .5; cursor: not-allowed; }
+.vetrina__nav { display: flex; align-items: center; gap: .7rem; margin-top: 1.4rem; flex-wrap: wrap; }
+.vetrina__freccia { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; cursor: pointer; background: rgba(255,248,238,.08); color: var(--crema); border: 1.5px solid rgba(255,248,238,.3); transition: background .2s, transform .2s; }
+.vetrina__freccia:hover { background: var(--arancio); color: var(--marrone); }
+.vetrina__freccia:active { transform: scale(.94); }
+.vetrina__freccia svg { width: 1.35rem; height: 1.35rem; }
+.vetrina__tutto { color: #FFE9D6; font-weight: 700; margin-left: .4rem; text-underline-offset: 4px; }
+.vetrina__ordine { margin-top: 1.2rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; padding: .9rem 1rem; border-radius: 16px;
+  background: rgba(255,248,238,.1); border: 1px solid rgba(242,162,58,.5); backdrop-filter: blur(8px); animation: vt-ordine .35s var(--curva) both; }
+.vetrina__ordine strong { color: var(--arancio); }
+.vetrina__ordine .pulsante { margin-left: auto; min-height: 2.75rem; }
+.vetrina__ordine--via { opacity: 0; transform: translateY(8px); transition: opacity .3s, transform .3s; }
+@keyframes vt-ordine { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.vetrina__palco { position: relative; width: min(100%, 620px); aspect-ratio: 1; justify-self: center; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.vetrina__palco::before { content: ""; position: absolute; inset: 7%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #3B2A22 0%, #241813 60%, #160E0B 100%); box-shadow: 0 40px 90px -30px rgba(0,0,0,.9), inset 0 0 0 10px rgba(255,255,255,.03); }
+.vetrina__pizza { position: absolute; inset: 4%; width: 92%; height: 92%; opacity: 0; transform: rotate(0); }
+.vetrina__pizza--su { opacity: 1; }
+.vetrina__pizza--entra-dx { opacity: 0; transform: translateX(45%) rotate(80deg) scale(.85); transition: none; }
+.vetrina__pizza--entra-sx { opacity: 0; transform: translateX(-45%) rotate(-80deg) scale(.85); transition: none; }
+.vetrina__pizza--arriva { opacity: 1; transform: none; transition: transform .7s cubic-bezier(.2,.8,.2,1), opacity .45s ease; }
+.vetrina__pizza--esce-sx { opacity: 0; transform: translateX(-40%) rotate(-70deg) scale(.8); transition: transform .6s cubic-bezier(.4,0,.6,1), opacity .4s ease; }
+.vetrina__pizza--esce-dx { opacity: 0; transform: translateX(40%) rotate(70deg) scale(.8); transition: transform .6s cubic-bezier(.4,0,.6,1), opacity .4s ease; }
+.vetrina__dopo { position: absolute; width: 34%; height: 34%; right: -12%; bottom: -6%; opacity: .35; filter: blur(2px) saturate(.8); pointer-events: none; }
+.vetrina__nota { position: absolute; left: 0; right: 0; bottom: -1.6rem; margin: 0; text-align: center; font-size: .78rem; color: rgba(255,248,238,.6); }
+.vetrina__scheda--cambia { animation: vt-testo .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes vt-testo { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (max-width: 899px) {
+  .vetrina__palco { order: -1; width: min(86vw, 440px); margin-bottom: 1.4rem; }
+  .vetrina__griglia { justify-items: stretch; }
+  .vetrina__dopo { right: -18%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vetrina__pizza--arriva, .vetrina__pizza--esce-sx, .vetrina__pizza--esce-dx { transition: opacity .2s; transform: none; }
+  .vetrina__scheda--cambia, .vetrina__ordine { animation: none; }
+}
+/* la pizza disegnata nella scheda «Personalizza» */
+.pz-testa { align-items: center; gap: .9rem; }
+.pz-disegno { flex: none; width: 88px; height: 88px; border-radius: 50%; }
+@media (min-width: 600px) { .pz-disegno { width: 132px; height: 132px; } }
+.vetrina__griglia > * { min-width: 0; }
+.vetrina .pill-forno { white-space: normal; max-width: 100%; }
+.vetrina__freccia--palco { position: absolute; top: 50%; z-index: 2; transform: translateY(-50%); background: rgba(21,16,14,.72); backdrop-filter: blur(6px); display: none; }
+.vetrina__freccia--palco:active { transform: translateY(-50%) scale(.94); }
+.vetrina__freccia--sx { left: -.4rem; }
+.vetrina__freccia--dx { right: -.4rem; }
+@media (max-width: 899px) {
+  .vetrina__griglia { grid-template-columns: minmax(0, 1fr); }
+  .vetrina__palco { width: min(74vw, 400px); margin-bottom: .6rem; }
+  .vetrina__freccia--palco { display: grid; }
+  .vetrina__freccia--testo { display: none; }
+  .vetrina__nav { margin-top: 1rem; }
+  .vetrina__tutto { margin-left: 0; }
+  .vetrina__nota { bottom: -1.3rem; }
+  .vetrina__nome { font-size: clamp(2.3rem, 11vw, 3.4rem); }
+  .vetrina__ing { min-height: 0; }
+}
+.vetrina__griglia { grid-template-areas: "testa" "palco" "testo"; }
+.vetrina__testa { grid-area: testa; } .vetrina__palco { grid-area: palco; } .vetrina__testo { grid-area: testo; }
+@media (min-width: 900px) {
+  .vetrina__griglia { grid-template-areas: "testa palco" "testo palco"; grid-template-rows: auto 1fr; align-items: start; row-gap: .4rem; }
+  .vetrina__palco { align-self: center; }
+  .vetrina__testo { align-self: start; }
+}
+@media (max-width: 899px) {
+  .vetrina__palco { order: 0; }
+  .vetrina .pill-forno { font-size: .85rem; margin-bottom: .6rem; }
+  .vetrina__h1 { margin-bottom: .4rem; }
+  .vetrina__tipi { margin-bottom: 0; }
+  .vetrina__ordine { display: none; }
+}
+@media (max-width: 899px) {
+  .vetrina { padding-top: 1rem; }
+  .vetrina__h1 span { display: none; }
+  .vetrina .pill-forno { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; font-size: .8rem; padding: .4rem .8rem; }
+  .vetrina__tipo-btn { min-height: 2.6rem; padding: .4rem .85rem; font-size: .88rem; }
+  .vetrina__palco { width: min(66vw, 380px); }
+  .vetrina__griglia { row-gap: .8rem; }
+  .vetrina__dove { margin-top: .2rem; }
+}
+
+.cresci__media img.cresci__foto { scale: calc(.62 + .38 * var(--c)); }
+.vetrina .pill-forno[hidden] { display: flex; visibility: hidden; }
+.vetrina .pill-forno { min-height: 2.6rem; box-sizing: border-box; }
+@media (max-width: 899px) { .vetrina .pill-forno { min-height: 2.15rem; } }
+.vetrina .pill-forno:empty { visibility: hidden; }
+.vetrina__spento { visibility: hidden; }

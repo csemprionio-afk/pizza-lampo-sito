@@ -11,7 +11,7 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Pizza+Lampo+Via+Mentana+
 MAPS_EMBED = "https://www.google.com/maps?q=Pizza+Lampo+Via+Mentana+32%2FA+Terni&output=embed"
 RECENSIONI = "https://share.google/dyxHJTzcALgBbcPX9"
 PIVA, EMAIL = "01735880559", "eaglecompanysrls1@gmail.com"
-VER = "12"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
+VER = "13"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
 
 # ---------- icone ----------
 I_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
@@ -495,8 +495,6 @@ chi = testa("Chi siamo – Pizza Lampo Terni | Pizzeria di famiglia da 25 anni",
       <div class="rivela">
         <div class="grande-numero">25 anni</div>
         <h2>La nostra storia</h2>
-        <!-- RACCONTA QUI LA VOSTRA STORIA: chi ha aperto la pizzeria, quando, cosa vi rende diversi. -->
-        <p class="da-completare">Qui raccontiamo come è nata Pizza Lampo: chi l'ha aperta, in che anno, e cosa è cambiato (e cosa no) in tutti questi anni.</p>
         <p>Siamo una pizzeria da asporto a conduzione familiare. Al banco trovi sempre qualcuno di noi, pronto a consigliarti e a preparare la tua pizza al momento.</p>
         <p>Il nome dice tutto: ci piace che la pizza sia buona <strong>e</strong> pronta in fretta, così non devi aspettare.</p>
         <a class="pulsante pulsante--rosso" href="dove-siamo.html">Vieni a trovarci {I_FRECCIA}</a>
@@ -510,8 +508,8 @@ chi = testa("Chi siamo – Pizza Lampo Terni | Pizzeria di famiglia da 25 anni",
   <section class="sezione sezione--scura">
     <div class="contenitore">
       <div class="punti">
-        <article class="punto rivela"><div class="punto__numero">01</div><h3>Fatta al momento</h3><p class="da-completare">Racconta qui il vostro impasto: farine, lievitazione, cottura.</p></article>
-        <article class="punto rivela" data-ritardo="1"><div class="punto__numero">02</div><h3>Ingredienti</h3><p class="da-completare">Quali ingredienti usate e da dove arrivano.</p></article>
+        <article class="punto rivela"><div class="punto__numero">01</div><h3>Fatta al momento</h3><p>Stendiamo l'impasto e condiamo la pizza solo quando arriva l'ordine, poi la cuociamo nel forno a legna, davanti a te.</p></article>
+        <article class="punto rivela" data-ritardo="1"><div class="punto__numero">02</div><h3>Impasti per tutti</h3><p>Impasto classico, integrale o senza glutine e, su qualsiasi pizza, la mozzarella senza lattosio: basta chiederlo quando ordini.</p></article>
         <article class="punto rivela" data-ritardo="2"><div class="punto__numero">03</div><h3>Il quartiere</h3><p>Siamo in Via Mentana da anni: molti clienti li conosciamo per nome.</p></article>
       </div>
     </div>

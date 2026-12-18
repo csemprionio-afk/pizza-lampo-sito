@@ -68,6 +68,8 @@
       l[i] = nuova; scrivi(l);
     },
     puoModificare: function (n) { return modificabile(voce(n)); },
+    /* tutti i prodotti, nell'ordine del menu (per la vetrina delle pizze) */
+    elenco: function () { return Object.keys(VOCI).map(function (k) { return VOCI[k]; }); },
     cambia: function (i, d) { var l = leggi(); if (!l[i]) return; l[i].q = Math.min(30, l[i].q + d); if (l[i].q <= 0) l.splice(i, 1); scrivi(l); },
     nota: function (i, t) { var l = leggi(); if (l[i]) { l[i].nota = t.slice(0, 120); scrivi(l, true); } },
     togliNonDisponibili: function () { scrivi(leggi().filter(function (r) { return voce(r.n) && voce(r.n).ok; })); },
@@ -169,6 +171,7 @@
   /* ---------- Pulsanti + ---------- */
   var annuncio = document.querySelector("[data-annuncio-carrello]");
   function annuncia(t) { if (annuncio) { annuncio.textContent = ""; setTimeout(function () { annuncio.textContent = t; }, 30); } }
+  C.annuncia = annuncia;
   function lampeggia(b) { if (!b) return; b.classList.remove("aggiunto"); void b.offsetWidth; b.classList.add("aggiunto"); }
   function collega(b) {
     b.addEventListener("click", function () {
@@ -233,7 +236,7 @@
     sheet = document.createElement("dialog"); sheet.className = "dialogo dialogo--pizza"; sheet.setAttribute("aria-labelledby", "titolo-pizza");
     sheet.innerHTML =
       '<div class="dialogo__corpo">' +
-      '  <div class="pz-testa"><div><p class="occhiello">Personalizza</p><h2 id="titolo-pizza" data-pz-nome></h2><p class="pz-base" data-pz-base></p></div>' +
+      '  <div class="pz-testa"><canvas class="pz-disegno" data-pz-disegno aria-hidden="true"></canvas><div><p class="occhiello">Personalizza</p><h2 id="titolo-pizza" data-pz-nome></h2><p class="pz-base" data-pz-base></p></div>' +
       '    <button type="button" class="pz-chiudi" data-pz-chiudi aria-label="Chiudi">×</button></div>' +
       '  <section data-pz-ing-wrap><h3>Ingredienti</h3><div class="pz-ing" data-pz-ing></div></section>' +
       '  <section data-pz-extra-wrap><h3>Aggiungi</h3><div class="pz-chips" data-pz-extra></div>' +
@@ -265,7 +268,13 @@
     $("[data-pz-base]").textContent = F.euro(v.p) + (v.i ? " · " + v.i : "");
     $("[data-pz-allergeni]").textContent = "Allergeni della pizza: " + ((v.a || []).map(function (x) { return ALL[x]; }).join(", ") || "nessuno dei 14 principali") + ". Gli ingredienti aggiunti possono portarne altri: per allergie scrivilo nelle note o chiamaci.";
     function riga() { var r = { n: v.n, t: [], d: [], e: stato.e.slice(), k: stato.k.slice() }; own.forEach(function (x) { if (stato.liv[x] === 0) r.t.push(x); if (stato.liv[x] === 2) r.d.push(x); }); return r; }
-    function prezzo() { $("[data-pz-prezzo]").textContent = F.euro(prezzoUnita(riga()) * stato.q); $("[data-pz-q]").textContent = stato.q; }
+    var tela = $("[data-pz-disegno]");
+    function prezzo() {
+      var r = riga();
+      $("[data-pz-prezzo]").textContent = F.euro(prezzoUnita(r) * stato.q); $("[data-pz-q]").textContent = stato.q;
+      /* la pizza disegnata cambia con gli ingredienti scelti */
+      if (window.PL_PIZZA && tela) { tela.hidden = false; try { window.PL_PIZZA.disegna(tela, v, r, { lato: 132 }); } catch (e) { tela.hidden = true; } }
+    }
     /* ingredienti della pizza: Senza / Normale / Doppio */
     $("[data-pz-ing-wrap]").hidden = !puo || !own.length;
     var ib = $("[data-pz-ing]"); ib.innerHTML = "";

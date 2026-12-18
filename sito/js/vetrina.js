@@ -1,0 +1,127 @@
+/* =========================================================
+   PIZZA LAMPO – Vetrina delle pizze (in cima al menu)
+   Una pizza alla volta: nome, ingredienti, prezzo della cassa,
+   Aggiungi e Ingredienti. Frecce, tastiera e scorrimento col dito.
+   La pizza è disegnata dagli ingredienti (js/pizza-disegno.js).
+   ========================================================= */
+(function () {
+  "use strict";
+  var box = document.querySelector("[data-vetrina]");
+  var C = window.PL_CARRELLO, P = window.PL_PIZZA, F = window.PL_FORNO, M = window.PIZZA_LAMPO_MENU;
+  if (!box || !C || !P || !F || !M) return;
+
+  var TIPI = [["speciali", "Speciali Lampo"], ["base", "Base"], ["rosse", "Rosse"], ["bianche", "Bianche"], ["focacce", "Focacce"], ["calzoni", "Calzoni"], ["focu", "Sotto lu focu"], ["dolci", "Dolci"]];
+  var ALL = M.allergeni || {};
+  var poco = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (s) { return box.querySelector(s); };
+  var tele = [$("[data-vt-c1]"), $("[data-vt-c2]")], attiva = 0;
+  var stato = { tipo: "speciali", i: 0 };
+
+  function pizze(tipo) { return C.elenco().filter(function (v) { return v.c === tipo && v.md !== "parti"; }); }
+  function corrente() { var l = pizze(stato.tipo); if (!l.length) return null; stato.i = (stato.i + l.length) % l.length; return l[stato.i]; }
+  function due(n) { return (n < 10 ? "0" : "") + n; }
+  function nomeTipo(t) { for (var i = 0; i < TIPI.length; i++) if (TIPI[i][0] === t) return TIPI[i][1]; return ""; }
+
+  /* --- tipi di pizza --- */
+  var barra = $("[data-vt-cat]");
+  /* i pulsanti sono già nella pagina (niente salti al caricamento); se ne manca uno lo crea */
+  TIPI.forEach(function (t) {
+    var b = barra.querySelector('[data-tipo="' + t[0] + '"]');
+    if (!pizze(t[0]).length) { if (b) b.hidden = true; return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "vetrina__tipo-btn"; b.textContent = t[1]; b.setAttribute("data-tipo", t[0]); barra.appendChild(b); }
+    b.setAttribute("aria-pressed", t[0] === stato.tipo);
+    b.addEventListener("click", function () { if (stato.tipo === t[0]) return; stato.tipo = t[0]; stato.i = 0; segnaTipo(); mostra(1); });
+  });
+  function segnaTipo() { barra.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tipo") === stato.tipo); }); }
+
+  /* --- testo e prezzi --- */
+  var bAgg = $("[data-vt-aggiungi]"), bIng = $("[data-vt-ing-btn]");
+  function scrivi(v) {
+    var l = pizze(stato.tipo);
+    $("[data-vt-tipo]").textContent = nomeTipo(stato.tipo);
+    $("[data-vt-pos]").textContent = due(stato.i + 1) + " / " + due(l.length);
+    $("[data-vt-nome]").textContent = v.n;
+    $("[data-vt-ing]").textContent = v.i || "";
+    $("[data-vt-all]").textContent = "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).filter(Boolean).join(", ") || "nessuno dei 14 principali");
+    prezzi(v);
+  }
+  function prezzi(v) {
+    v = v || corrente(); if (!v) return;
+    $("[data-vt-prezzo]").textContent = v.ok ? F.euro(v.p) : "Non disponibile oggi";
+    bAgg.setAttribute("data-aggiungi", v.n);
+    bAgg.disabled = !v.ok;
+    bAgg.setAttribute("aria-label", "Aggiungi " + v.n + " al carrello");
+    /* resta al suo posto anche quando non serve, così la pagina non salta */
+    var puo = v.ok && C.puoModificare(v.n);
+    bIng.classList.toggle("vetrina__spento", !puo); bIng.disabled = !puo; bIng.setAttribute("aria-hidden", !puo);
+    bIng.setAttribute("aria-label", "Scegli gli ingredienti della " + v.n);
+  }
+
+  /* --- pizza disegnata che gira entrando --- */
+  function mostra(dir) {
+    var v = corrente(); if (!v) return;
+    scrivi(v);
+    var nuova = tele[1 - attiva], vecchia = tele[attiva];
+    try { P.disegna(nuova, v, {}); } catch (e) { /* senza disegno resta il testo */ }
+    if (poco || !dir) {
+      vecchia.className = "vetrina__pizza"; nuova.className = "vetrina__pizza vetrina__pizza--su";
+    } else {
+      nuova.className = "vetrina__pizza vetrina__pizza--entra-" + (dir > 0 ? "dx" : "sx");
+      vecchia.className = "vetrina__pizza vetrina__pizza--su vetrina__pizza--esce-" + (dir > 0 ? "sx" : "dx");
+      void nuova.offsetWidth;
+      nuova.className = "vetrina__pizza vetrina__pizza--su vetrina__pizza--arriva";
+    }
+    attiva = 1 - attiva;
+    box.querySelector("[data-vt-testo]").classList.remove("vetrina__scheda--cambia");
+    if (!poco && dir) { void box.offsetWidth; box.querySelector("[data-vt-testo]").classList.add("vetrina__scheda--cambia"); }
+    /* la prossima pizza, piccola e sfocata, in attesa */
+    var l = pizze(stato.tipo), dopo = l[(stato.i + 1) % l.length], piccola = $("[data-vt-dopo]");
+    if (piccola && dopo && l.length > 1) { try { P.disegna(piccola, dopo, {}, { lato: 220 }); piccola.hidden = false; } catch (e) { piccola.hidden = true; } }
+    else if (piccola) piccola.hidden = true;
+  }
+  function vai(d) { stato.i += d; mostra(d); }
+  box.querySelectorAll("[data-vt-prec]").forEach(function (b) { b.addEventListener("click", function () { vai(-1); }); });
+  box.querySelectorAll("[data-vt-succ]").forEach(function (b) { b.addEventListener("click", function () { vai(1); }); });
+  bIng.addEventListener("click", function () { var v = corrente(); if (v) C.apriPizza(v.n); });
+
+  /* tastiera: frecce sinistra/destra quando si è dentro la vetrina */
+  box.addEventListener("keydown", function (e) {
+    if (e.target.closest("input, textarea")) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); vai(1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); vai(-1); }
+  });
+
+  /* dito: scorri a destra o a sinistra sulla pizza; la pagina scorre normalmente in verticale */
+  var palco = $("[data-vt-palco]"), x0 = null, y0 = 0;
+  palco.addEventListener("pointerdown", function (e) { if (e.target.closest("button")) return; x0 = e.clientX; y0 = e.clientY; });
+  palco.addEventListener("pointerup", function (e) {
+    if (x0 == null) return;
+    var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) vai(dx < 0 ? 1 : -1);
+  });
+  palco.addEventListener("pointercancel", function () { x0 = null; });
+
+  /* «Il tuo ordine»: compare quando una pizza entra nel carrello */
+  var ok = $("[data-vt-ok]"), pezzi = C.pezzi(), timer;
+  C.suCambio(function () {
+    prezzi();
+    var n = C.pezzi();
+    if (n > pezzi && ok) {
+      ok.querySelector("[data-vt-ok-n]").textContent = n + (n === 1 ? " prodotto" : " prodotti");
+      ok.querySelector("[data-vt-ok-tot]").textContent = F.euro(C.totale());
+      ok.hidden = false; ok.classList.remove("vetrina__ordine--via");
+      clearTimeout(timer); timer = setTimeout(function () { ok.classList.add("vetrina__ordine--via"); setTimeout(function () { ok.hidden = true; }, 350); }, 4500);
+    }
+    pezzi = n;
+  });
+
+  /* ridisegna se cambia la grandezza dello schermo */
+  var largo = window.innerWidth;
+  window.addEventListener("resize", function () {
+    if (Math.abs(window.innerWidth - largo) < 40) return; largo = window.innerWidth;
+    var v = corrente(); if (v) try { P.disegna(tele[attiva], v, {}); } catch (e) {}
+  });
+
+  box.classList.add("vetrina--pronta");
+  mostra(0);
+})();
