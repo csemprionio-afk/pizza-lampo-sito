@@ -14,6 +14,8 @@ window.PIZZA_LAMPO_MENU = {
   forno: ["speciali", "base", "rosse", "bianche", "focacce", "calzoni", "focu", "formati", "dolci"],
   categorie: [
     { id: "speciali", nome: "Le speciali Lampo", voci: [
+      {"n": "Lampo d'oro", "p": 10, "i": "datterino giallo, fiordilatte, speck, pomodorini, rucola, parmigiano, melograno", "a": [1, 7]},
+      {"n": "Lampo arancione", "p": 10, "i": "datterino giallo, fiordilatte, pancetta, patate dolci", "a": [1, 7]},
       {"n": "Pizza Lampo", "p": 9.5, "i": "Pomodoro, mozzarella, friggitelli, salame piccante, pancetta", "a": [1, 7]},
       {"n": "Lampo Rossa", "p": 10, "i": "Pomodoro, mozzarella, nduja, salame piccante, cipolla rossa, miele piccante", "a": [1, 7]},
       {"n": "Lampo Gialla", "p": 9.5, "i": "Mozzarella, datterini gialli, prosciutto crudo, stracciatella", "a": [1, 7]},

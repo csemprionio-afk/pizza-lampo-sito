@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
   <meta name="robots" content="noindex">
 </head>
 <body class="con-carrello">
@@ -59,7 +59,7 @@
       <div class="tacche tacche--anim" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <p class="occhiello">Ordina online</p>
       <h1>Il tuo ordine</h1>
-      <p>Controlla il carrello, scegli quando passare a ritirarlo e conferma. Paghi in pizzeria al ritiro.</p>
+      <p>Scegli l'orario e conferma. Paghi al ritiro.</p>
     </div>
     <div class="lampino-testata lampino-vola"><svg class="lampino" viewBox="0 0 100 140" aria-hidden="true"><path d="M30 70 Q16 64 12 50" stroke="#FFD23F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M72 62 Q86 58 90 44" stroke="#FFD23F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 4 L16 78 H44 L34 132 L84 54 H56 Z" fill="#FFD23F" stroke="#0E1630" stroke-width="4" stroke-linejoin="round"/><circle cx="37" cy="68" r="3.2" fill="#FF8A6B"/><circle cx="65" cy="65" r="3.2" fill="#FF8A6B"/><g class="eyes"><ellipse cx="44" cy="60" rx="4" ry="5.5" fill="#0E1630"/><ellipse cx="58" cy="58" rx="4" ry="5.5" fill="#0E1630"/><circle cx="45.4" cy="58" r="1.3" fill="#fff"/><circle cx="59.4" cy="56" r="1.3" fill="#fff"/></g><path d="M45 70 Q51 77 58 69" stroke="#0E1630" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
   </section>
@@ -75,7 +75,7 @@
         <a class="pulsante pulsante--rosso" href="menu.html">Vai al menu <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
       <div class="totale" data-blocco-totale><span>Totale</span><strong data-totale-ordine>€ 0,00</strong></div>
-      <label class="campo"><span>Note per la pizzeria (allergie, taglio, ecc.)</span><textarea data-note maxlength="300" rows="2"></textarea></label>
+      <label class="campo"><span>Note (allergie, taglio…)</span><textarea data-note maxlength="300" rows="2"></textarea></label>
     </section>
 
     <section class="passo" aria-labelledby="passo-2">
@@ -88,7 +88,7 @@
     <section class="passo" aria-labelledby="passo-3">
       <h2 id="passo-3"><span class="passo__n">3</span>I tuoi dati</h2>
       <div data-blocco-ospite>
-        <p>Per ordinare accedi con un account che hai già: un tocco, nessuna password nuova. Così ritrovi i tuoi ordini e puoi rifarli.</p>
+        <p>Entra con Google: un tocco, nessuna password nuova.</p>
         <a class="pulsante pulsante--google pulsante--largo" href="account.html?vai=ordina"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Accedi per ordinare</a>
       </div>
       <div data-blocco-profilo hidden>
@@ -101,11 +101,11 @@
       </div>
     </section>
 
+    <p class="conferma-legale">La pizzeria ti conferma l'ordine in pochi secondi. Inviando accetti le <a href="condizioni.html">condizioni di vendita</a> (cibo fresco: niente recesso) e l'<a href="privacy.html">informativa privacy</a>.</p>
     <div class="conferma">
       <p class="conferma__riepilogo" data-riepilogo>Scegli un orario di ritiro.</p>
       <button class="pulsante pulsante--rosso pulsante--grande" type="button" data-invia disabled>Invia l'ordine</button>
       <p class="modulo__esito" role="alert" data-esito></p>
-      <p class="piccolo">La pizzeria conferma l'ordine in pochi secondi con il tuo numero di ritiro. Paghi in pizzeria. Inviando l'ordine accetti le <a href="condizioni.html">condizioni di vendita</a>; dati trattati secondo l'<a href="privacy.html">informativa privacy</a>.</p>
     </div>
   </div>
 
@@ -177,13 +177,13 @@
   <a class="pulsante pulsante--rosso" href="menu.html">Ordina online</a>
 </div>
 
-<script src="js/dati.js?v=16" defer></script>
-<script src="js/main.js?v=16" defer></script>
-<script src="js/menu-dati.js?v=16" defer></script>
-<script src="js/firebase-config.js?v=16" defer></script>
-<script src="js/forno.js?v=16" defer></script>
-<script src="js/servizio.js?v=16" defer></script>
-<script src="js/carrello.js?v=16" defer></script>
-<script src="js/ordina.js?v=16" defer></script>
+<script src="js/dati.js?v=17" defer></script>
+<script src="js/main.js?v=17" defer></script>
+<script src="js/menu-dati.js?v=17" defer></script>
+<script src="js/firebase-config.js?v=17" defer></script>
+<script src="js/forno.js?v=17" defer></script>
+<script src="js/servizio.js?v=17" defer></script>
+<script src="js/carrello.js?v=17" defer></script>
+<script src="js/ordina.js?v=17" defer></script>
 </body>
 </html>

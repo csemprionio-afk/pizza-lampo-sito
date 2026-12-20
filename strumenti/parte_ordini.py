@@ -1,6 +1,6 @@
 
 # ================= MENU (completo, con carrello) =================
-MENU_DATI = json.load(open("/home/claude/work/menu.json"))
+MENU_DATI = json.load(open(QUI + "/menu.json"))
 ALL = MENU_DATI["allergeni"]
 I_PIU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>'
 I_CARRELLO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>'
@@ -44,7 +44,8 @@ BARRA_CARRELLO = f"""
 """
 SCRIPT_ORDINI = '<script src="js/firebase-config.js" defer></script>\n<script src="js/forno.js" defer></script>\n<script src="js/servizio.js" defer></script>\n'
 
-_P0 = MENU_DATI["categorie"][0]["voci"][0]
+# prima pizza della vetrina: la novità con la foto (uguale alla cassa: Speciali Lampo)
+_P0 = {"n": "Lampo d'oro", "p": 10, "i": "datterino giallo, fiordilatte, speck, pomodorini, rucola, parmigiano, melograno", "a": [1, 7]}
 _ALL0 = ", ".join(MENU_DATI["allergeni"][str(x)] if isinstance(MENU_DATI["allergeni"], dict) else MENU_DATI["allergeni"][x] for x in _P0.get("a", []))
 _N0 = len(MENU_DATI["categorie"][0]["voci"])
 VETRINA = f"""
@@ -80,11 +81,12 @@ VETRINA = f"""
       </div>
       <div class="vetrina__palco" data-vt-palco>
         <canvas class="vetrina__dopo" data-vt-dopo aria-hidden="true" hidden></canvas>
+        <img class="vetrina__primo" src="img/pizze/lampo-doro.webp" width="720" height="720" alt="" aria-hidden="true" fetchpriority="high" data-vt-primo>
         <canvas class="vetrina__pizza" data-vt-c1 aria-hidden="true"></canvas>
         <canvas class="vetrina__pizza" data-vt-c2 aria-hidden="true"></canvas>
         <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--sx" type="button" data-vt-prec aria-label="Pizza precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
         <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--dx" type="button" data-vt-succ aria-label="Pizza successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <p class="vetrina__nota">Disegno illustrativo, fatto dagli ingredienti</p>
+        <p class="vetrina__nota" data-vt-nota>Foto della pizza Lampo d'oro</p>
       </div>
     </div>
   </section>
@@ -127,7 +129,7 @@ NOINDEX = '  <meta name="robots" content="noindex">\n'
 
 # ================= ORDINA =================
 ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da asporto da Pizza Lampo e scegli l'orario di ritiro.", "ordina", NOINDEX) \
-  + intestazione("").replace("<body>", '<body class="con-carrello">') + testata("Ordina online", "Il tuo ordine", "Controlla il carrello, scegli quando passare a ritirarlo e conferma. Paghi in pizzeria al ritiro.") + f"""
+  + intestazione("").replace("<body>", '<body class="con-carrello">') + testata("Ordina online", "Il tuo ordine", "Scegli l'orario e conferma. Paghi al ritiro.") + f"""
   <div class="contenitore spazio-sotto ordine" data-pagina-ordina>
     <p class="avviso avviso--prova" data-avviso-prova hidden>Modalità prova: gli ordini restano solo in questo browser e non arrivano in pizzeria.</p>
 
@@ -139,7 +141,7 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
         <a class="pulsante pulsante--rosso" href="menu.html">Vai al menu {I_FRECCIA}</a>
       </div>
       <div class="totale" data-blocco-totale><span>Totale</span><strong data-totale-ordine>€ 0,00</strong></div>
-      <label class="campo"><span>Note per la pizzeria (allergie, taglio, ecc.)</span><textarea data-note maxlength="300" rows="2"></textarea></label>
+      <label class="campo"><span>Note (allergie, taglio…)</span><textarea data-note maxlength="300" rows="2"></textarea></label>
     </section>
 
     <section class="passo" aria-labelledby="passo-2">
@@ -152,7 +154,7 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
     <section class="passo" aria-labelledby="passo-3">
       <h2 id="passo-3"><span class="passo__n">3</span>I tuoi dati</h2>
       <div data-blocco-ospite>
-        <p>Per ordinare accedi con un account che hai già: un tocco, nessuna password nuova. Così ritrovi i tuoi ordini e puoi rifarli.</p>
+        <p>Entra con Google: un tocco, nessuna password nuova.</p>
         <a class="pulsante pulsante--google pulsante--largo" href="account.html?vai=ordina">{I_GOOGLE}Accedi per ordinare</a>
       </div>
       <div data-blocco-profilo hidden>
@@ -165,11 +167,11 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
       </div>
     </section>
 
+    <p class="conferma-legale">La pizzeria ti conferma l'ordine in pochi secondi. Inviando accetti le <a href="condizioni.html">condizioni di vendita</a> (cibo fresco: niente recesso) e l'<a href="privacy.html">informativa privacy</a>.</p>
     <div class="conferma">
       <p class="conferma__riepilogo" data-riepilogo>Scegli un orario di ritiro.</p>
       <button class="pulsante pulsante--rosso pulsante--grande" type="button" data-invia disabled>Invia l'ordine</button>
       <p class="modulo__esito" role="alert" data-esito></p>
-      <p class="piccolo">La pizzeria conferma l'ordine in pochi secondi con il tuo numero di ritiro. Paghi in pizzeria. Inviando l'ordine accetti le <a href="condizioni.html">condizioni di vendita</a>; dati trattati secondo l'<a href="privacy.html">informativa privacy</a>.</p>
     </div>
   </div>
 

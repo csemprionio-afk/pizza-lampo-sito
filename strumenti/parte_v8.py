@@ -3,6 +3,7 @@
 condizioni = testa("Condizioni di vendita – Pizza Lampo Terni", "Condizioni per gli ordini online con ritiro in pizzeria da Pizza Lampo, Terni.", "condizioni") \
   + intestazione("") + testata("Ordini online", "Condizioni di vendita", "Come funzionano gli ordini dal sito: semplice, chiaro, senza sorprese.") + f"""
   <section class="sezione"><div class="contenitore testo-legale">
+    <div class="in-breve"><strong>In breve</strong><ul><li>Ordini online, ritiri e <strong>paghi in pizzeria</strong>. Niente consegna.</li><li>L'ordine vale quando ricevi il tuo <strong>numero di ritiro</strong>.</li><li>Cibo preparato al momento: <strong>niente recesso di 14 giorni</strong>; puoi annullare dal sito finché la pizza non è in preparazione.</li></ul></div>
     <p class="piccolo">Ultimo aggiornamento: dicembre 2026.</p>
 
     <h2>1. Chi vende</h2>

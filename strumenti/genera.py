@@ -11,7 +11,7 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Pizza+Lampo+Via+Mentana+
 MAPS_EMBED = "https://www.google.com/maps?q=Pizza+Lampo+Via+Mentana+32%2FA+Terni&output=embed"
 RECENSIONI = "https://share.google/dyxHJTzcALgBbcPX9"
 PIVA, EMAIL = "01735880559", "eaglecompanysrls1@gmail.com"
-VER = "16"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
+VER = "17"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
 
 # ---------- icone ----------
 I_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
@@ -194,7 +194,7 @@ LD = {
     "@type": "Restaurant",
     "@id": SITO + "/#pizzeria",
     "name": "Pizza Lampo",
-    "description": "Pizzeria da asporto a conduzione familiare a Terni: pizza cotta nel forno a legna, impasto classico, integrale e senza glutine.",
+    "description": "Pizzeria da asporto a Terni: pizza al forno a legna, solo ritiro al banco.",
     "url": SITO + "/",
     "image": SITO + "/img/og-pizza-lampo.jpg",
     "logo": SITO + "/img/logo-640.webp",
@@ -227,8 +227,8 @@ carte_html = "\n".join(f"""          <article class="carta-orizz">
             <a class="prezzo" href="menu.html" data-home-prezzo="{n}">{_eur(_VOCI[n]["p"])}</a>
           </article>""" for i, (t, n) in enumerate(carte))
 
-home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
-             "Pizza cotta nel forno a legna in Via Mentana 32/A a Terni. Pizza da asporto con impasto integrale e senza glutine. Ordina online o chiama lo 0744 461582.",
+home = testa("Pizza Lampo Terni – Pizza al forno a legna da asporto | Ordina online",
+             "Pizza al forno a legna da asporto in Via Mentana 32/A, Terni. Ordina online dalle 17:00, ritiro dalle 19:15 alle 22:30. Tel. 0744 461582.",
              "", LD_SCRIPT) + intestazione("index.html").replace("<body>", '<body class="home">') + f"""
 <main id="contenuto">
 
@@ -240,13 +240,13 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
       <div class="contenitore volo__testi">
         <div class="volo__passo volo__passo--eroe attivo" data-da="0" data-a="0.2">
           <p class="occhiello">Pizzeria da asporto · Terni</p>
-          <h1 class="volo__titolo volo__titolo--lungo"><span>Pizza cotta a legna a Terni,</span><br><span class="volo__accento">pronta in pochi minuti.</span></h1>
-          <p class="volo__sotto">Da asporto, impastata e condita solo quando ordini. Ti aspettiamo in Via Mentana 32/A.</p>
+          <h1 class="volo__titolo volo__titolo--lungo"><span>Pizza al forno a legna,</span><br><span class="volo__accento">da asporto a Terni.</span></h1>
+          <p class="volo__sotto">Solo ritiro al banco, in Via Mentana 32/A. Niente consegna a domicilio.</p>
           <div class="azioni">
-            <a class="pulsante pulsante--arancio" href="menu.html">Ordina online {I_FRECCIA}</a>
-            <a class="pulsante pulsante--contorno" href="tel:{TEL_LINK}" data-telefono>{I_TEL}Chiama lo {TEL}</a>
+            <a class="pulsante pulsante--arancio" href="menu.html">Ordina ora {I_FRECCIA}</a>
+            <a class="pulsante pulsante--contorno" href="tel:{TEL_LINK}" data-telefono>{I_TEL}Chiama</a>
           </div>
-          <p class="volo__orari">Ordini online dalle 17:00 alle 22:30 <span aria-hidden="true">·</span> In pizzeria dalle 19:15 alle 22:30</p>
+          <p class="volo__orari">Ordini online 17:00–22:30 <span aria-hidden="true">·</span> Ritiro 19:15–22:30</p>
           <p class="volo__stato"><span class="stato" data-stato-apertura>Orari in aggiornamento · chiamaci</span><span class="pill-forno" data-primo-ritiro hidden></span></p>
         </div>
         <p class="volo__passo volo__parola" data-da="0.24" data-a="0.46"><span>Impasto</span><small>che riposa il tempo giusto</small></p>
@@ -255,22 +255,6 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
       </div>
       <div class="volo__scorri" aria-hidden="true"><span>Scorri</span><i></i></div>
       <div class="volo__barra" aria-hidden="true"></div>
-    </div>
-  </section>
-
-  <!-- 2. LA PIZZERIA -->
-  <section class="sezione sezione--crema racconto">
-    <div class="contenitore racconto__griglia">
-      <div class="racconto__testa">
-        <p class="occhiello">Chi siamo</p>
-        <h2>La pizzeria di Via Mentana per chi ha fame stasera</h2>
-      </div>
-      <div class="racconto__corpo">
-        <p class="racconto__attacco rivela">Pizza Lampo è una pizzeria da asporto di Terni, a conduzione familiare.</p>
-        <p class="rivela">Iniziamo a preparare la tua pizza solo quando arriva l'ordine: stendiamo l'impasto, la condiamo con ingredienti scelti e la cuociamo nel forno a legna, davanti a te. Poi la chiudiamo nel cartone e te la consegniamo al banco, ancora calda.</p>
-        <blockquote class="motto rivela">{LAMPO_PICCOLO}<p>Il nome dice già tutto: la cena è pronta in pochi minuti. <strong>Facciamo in fretta, ma la pizza non la facciamo di fretta.</strong></p></blockquote>
-        <a class="link-freccia rivela" href="chi-siamo.html">La nostra storia {I_FRECCIA}</a>
-      </div>
     </div>
   </section>
 
@@ -290,43 +274,13 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
     </div>
   </section>
 
-  <!-- 3b. IL FORNO A LEGNA -->
-  <section class="sezione sezione--notte forno-testo">
-    <div class="contenitore racconto__griglia">
-      <div class="racconto__testa">
-        <p class="occhiello">Il cuore della pizzeria</p>
-        <h2>Il forno a legna, la prima cosa che vedi</h2>
-        <p class="neon rivela" aria-label="La scritta al neon: L'unica difficoltà sarà scegliere">«L'unica difficoltà sarà scegliere»</p>
-      </div>
-      <div class="racconto__corpo">
-        <p class="racconto__attacco rivela">Appena entri, il forno è lì davanti: un arco di mattoni rossi incassato in una parete di maioliche colorate.</p>
-        <p class="rivela">Sopra c'è la scritta al neon che è un po' il nostro motto. Bruciamo ciocchi di legna: con la fiamma viva e la platea rovente la pizza cuoce in pochi istanti, il cornicione si gonfia e prende le sue bruciature leggere.</p>
-        <p class="rivela">Banco, pale e vetrina sono tutti a vista, quindi puoi guardare la tua pizza mentre prende forma.</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 3c. IL MENU IN DUE PAROLE -->
-  <section class="sezione sezione--crema">
-    <div class="contenitore racconto__griglia">
-      <div class="racconto__testa">
-        <p class="occhiello">Il menu</p>
-        <h2>Pizze classiche e speciali Lampo</h2>
-      </div>
-      <div class="racconto__corpo">
-        <p class="racconto__attacco rivela">Ci sono le ricette che non tradiscono mai, a cominciare dalla margherita.</p>
-        <p class="rivela">Poi ci sono le nostre: Pizza Lampo, Lampo Rossa e Lampo Gialla, insieme a Lampo Rustica, Lampo del Bosco e Lampo Estate. Se ti piace il piccante qualcosa con carattere lo trovi, se preferisci i gusti delicati e cremosi pure.</p>
-        <a class="pulsante pulsante--rosso rivela" href="menu.html">Guarda il menu {I_FRECCIA}</a>
-      </div>
-    </div>
-  </section>
-
   <!-- 4. MENU IN ORIZZONTALE (su telefono si sfoglia col dito) -->
   <section class="orizzontale" data-orizzontale aria-labelledby="titolo-classiche">
     <div class="orizzontale__fisso">
       <div class="contenitore orizzontale__testa">
         <p class="occhiello">Dal nostro forno</p>
         <h2 id="titolo-classiche" data-rimescola>Le classiche</h2>
+        <p class="orizzontale__sotto">Ingredienti da togliere o aggiungere, come in pizzeria.</p>
       </div>
       <div class="orizzontale__binario" data-binario>
 {carte_html}
@@ -343,17 +297,17 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
       <div class="schede-due">
         <article class="scheda-testo rivela">
           <p class="occhiello">In compagnia</p>
-          <h2>Pizza al metro e pizza famiglia per le serate in compagnia</h2>
-          <p>Se siete in tanti, la pizza al metro e la pizza famiglia mettono insieme fino a cinque gusti in un unico ordine, così ognuno trova il suo. Le ordini come tutte le altre pizze e arrivano pronte da dividere.</p>
+          <h2>Pizza al metro e famiglia</h2>
+          <p>Fino a 5 gusti in un'unica pizza, pronta da dividere.</p>
           <a class="link-freccia" href="menu.html#formati">Vedi formati e prezzi {I_FRECCIA}</a>
         </article>
         <article class="scheda-testo rivela" data-ritardo="1">
           <p class="occhiello">Impasti e varianti</p>
-          <h2>Impasto integrale, senza glutine e mozzarella senza lattosio</h2>
-          <p>La serata pizza deve andare bene a tutti. Oltre all'impasto classico puoi scegliere quello integrale o quello senza glutine, e su qualsiasi pizza puoi chiedere la mozzarella senza lattosio. Basta dirlo quando ordini e la prepariamo come ci chiedi.</p>
+          <h2>Un impasto per tutti</h2>
+          <ul class="etichette"><li>Classico</li><li>Integrale</li><li>Farine prive di glutine</li><li>Mozzarella senza lattosio</li></ul>
           <div class="avviso-allergeni" role="note">
             <strong>Allergeni</strong>
-            <p>L'impasto senza glutine viene lavorato e cotto in un locale dove si usa farina di grano. Non possiamo escludere tracce di glutine, quindi <strong>non è adatto a chi è celiaco</strong>. Per allergie e intolleranze chiedi al nostro staff.</p>
+            <p>L'impasto con farine prive di glutine si prepara dove si lavora farina di frumento: <strong>può contenere glutine, non adatto ai celiaci</strong>. Gli allergeni di ogni pizza sono nel <a href="menu.html">menu</a>.</p>
           </div>
         </article>
       </div>
@@ -373,7 +327,6 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
           <li class="rivela" data-ritardo="1"><span>2</span><p><strong>Scegli l'orario</strong> in cui passare.</p></li>
           <li class="rivela" data-ritardo="2"><span>3</span><p><strong>Ritiri al banco</strong> la pizza appena uscita dal forno.</p></li>
         </ol>
-        <p class="rivela">Ordina online dalle 17:00 alle 22:30, oppure chiamaci allo <a href="tel:{TEL_LINK}" data-telefono>{TEL}</a>.</p>
         <div class="azioni rivela">
           <a class="pulsante pulsante--arancio" href="menu.html">Ordina online {I_FRECCIA}</a>
           <a class="pulsante pulsante--contorno" href="tel:{TEL_LINK}" data-telefono>{I_TEL}Chiama</a>
@@ -390,15 +343,9 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
         <p class="occhiello">Dicono di noi</p>
         <div class="voto__stelle" role="img" aria-label="4,4 stelle su 5">{STELLA*4}{STELLA_MEZZA}</div>
         <p class="voto__fonte"><span data-conta="108">108</span> recensioni su Google</p>
-        <p>Leggi cosa ne pensano i nostri clienti e, se sei passato da noi, lasciaci la tua.</p>
         <a class="pulsante pulsante--arancio" href="{RECENSIONI}" target="_blank" rel="noopener">Leggi le recensioni {I_FRECCIA}</a>
       </div>
       <div class="recensioni" aria-label="Alcune recensioni dei clienti">
-        <figure class="recensione rivela">
-          <div class="recensione__stelle" aria-label="5 stelle su 5">★★★★★</div>
-          <blockquote>«Per me è una delle migliori pizzerie di Terni. Le pizze sono pronte in pochi minuti, non ho mai aspettato più di un quarto d'ora. La pasta della pizza è buonissima, la mangerei anche senza condimento.»</blockquote>
-          <figcaption><strong>Luigi N.</strong><span>Recensione Google · 2 anni fa</span></figcaption>
-        </figure>
         <figure class="recensione rivela">
           <div class="recensione__stelle" aria-label="5 stelle su 5">★★★★★</div>
           <blockquote>«Una delle più buone pizze a Terni, leggera, croccante, ottimi ingredienti! Da anni una garanzia!»</blockquote>
@@ -408,16 +355,6 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
           <div class="recensione__stelle" aria-label="5 stelle su 5">★★★★★</div>
           <blockquote>«Personale cortese e professionale.... Pizze buonissime…»</blockquote>
           <figcaption><strong>Alessandro M.</strong><span>Recensione Google · 1 mese fa</span></figcaption>
-        </figure>
-        <figure class="recensione rivela">
-          <div class="recensione__stelle" aria-label="5 stelle su 5">★★★★★</div>
-          <blockquote>«Pizza sottile, buona, ben condita e digeribile. Provato anche l'impasto integrale, mi è piaciuto molto»</blockquote>
-          <figcaption><strong>Giorgia C.</strong><span>Recensione Google · 7 anni fa</span></figcaption>
-        </figure>
-        <figure class="recensione rivela">
-          <div class="recensione__stelle" aria-label="5 stelle su 5">★★★★★</div>
-          <blockquote>«Pizza molto buona. Prezzi ottimi.»</blockquote>
-          <figcaption><strong>Roberto B.</strong><span>Recensione Google · 2 anni fa</span></figcaption>
         </figure>
         <figure class="recensione rivela">
           <div class="recensione__stelle" aria-label="5 stelle su 5">★★★★★</div>
@@ -436,11 +373,10 @@ home = testa("Pizza Lampo – Pizzeria a Terni | Pizza da asporto",
         <h2>Domande frequenti</h2>
       </div>
       <div class="racconto__corpo">
-        <details class="domanda rivela"><summary>Fate pizza a domicilio a Terni?</summary><p>No, siamo una pizzeria da asporto. Ordini online o per telefono, scegli l'orario e passi a ritirarla calda in Via Mentana 32/A.</p></details>
-        <details class="domanda rivela"><summary>Che orari avete?</summary><p>In pizzeria ti aspettiamo tutti i giorni dalle 19:15 alle 22:30. Online puoi ordinare dalle 17:00 alle 22:30.</p></details>
-        <details class="domanda rivela"><summary>Avete la pizza senza glutine?</summary><p>Sì, abbiamo un impasto senza glutine. Lo prepariamo però in un locale dove si usa farina di grano, quindi non è adatto ai celiaci.</p></details>
-        <details class="domanda rivela"><summary>Si può mangiare in pizzeria?</summary><p>Pizza Lampo è pensata per l'asporto: entri, ordini o ritiri e porti la cena a casa.</p></details>
-        <details class="domanda rivela"><summary>Fate la pizza al metro?</summary><p>Sì, insieme alla pizza famiglia. Sono perfette per gruppi e feste in casa.</p></details>
+        <details class="domanda rivela"><summary>Fate consegna a domicilio?</summary><p>No, solo ritiro al banco in Via Mentana 32/A.</p></details>
+        <details class="domanda rivela"><summary>Che orari avete?</summary><p>Ritiro tutti i giorni dalle 19:15 alle 22:30. Ordini online dalle 17:00.</p></details>
+        <details class="domanda rivela"><summary>Come pago?</summary><p>In pizzeria, quando ritiri.</p></details>
+        <details class="domanda rivela"><summary>Avete un impasto per chi evita il glutine?</summary><p>Sì, con farine prive di glutine, ma può contenere glutine: non adatto ai celiaci.</p></details>
       </div>
     </div>
   </section>
@@ -509,7 +445,7 @@ chi = testa("Chi siamo – Pizza Lampo Terni | Pizzeria di famiglia da 25 anni",
     <div class="contenitore">
       <div class="punti">
         <article class="punto rivela"><div class="punto__numero">01</div><h3>Fatta al momento</h3><p>Stendiamo l'impasto e condiamo la pizza solo quando arriva l'ordine, poi la cuociamo nel forno a legna, davanti a te.</p></article>
-        <article class="punto rivela" data-ritardo="1"><div class="punto__numero">02</div><h3>Impasti per tutti</h3><p>Impasto classico, integrale o senza glutine e, su qualsiasi pizza, la mozzarella senza lattosio: basta chiederlo quando ordini.</p></article>
+        <article class="punto rivela" data-ritardo="1"><div class="punto__numero">02</div><h3>Impasti per tutti</h3><p>Classico, integrale o con farine prive di glutine (non adatto ai celiaci); mozzarella senza lattosio su richiesta.</p></article>
         <article class="punto rivela" data-ritardo="2"><div class="punto__numero">03</div><h3>Il quartiere</h3><p>Siamo in Via Mentana da anni: molti clienti li conosciamo per nome.</p></article>
       </div>
     </div>
@@ -521,7 +457,7 @@ scrivi("chi-siamo.html", chi)
 # ================= DOVE SIAMO E CONTATTI =================
 dove = testa("Dove siamo e contatti – Pizza Lampo, Via Mentana 32/A Terni",
              "Pizza Lampo è in Via Mentana 32/A a Terni. Indirizzo, orari, telefono e modulo per scriverci.",
-             "dove-siamo", LD_SCRIPT) + intestazione("dove-siamo.html") + testata("Dove siamo", "Passa a ritirarla", f"Ci trovi in {VIA}, a {CITTA}. Chiama per ordinare e trovi la pizza pronta al tuo arrivo.") + f"""
+             "dove-siamo", LD_SCRIPT) + intestazione("dove-siamo.html") + testata("Dove siamo", "Passa a ritirarla", f"{VIA}, {CITTA}. Solo ritiro al banco, dalle 19:15 alle 22:30.") + f"""
   <section class="sezione">
     <div class="contenitore info-griglia">
       <div class="riquadro rivela">
@@ -549,7 +485,7 @@ dove = testa("Dove siamo e contatti – Pizza Lampo, Via Mentana 32/A Terni",
       <div class="rivela">
         <p class="occhiello">Scrivici</p>
         <h2>Hai una domanda?</h2>
-        <p>Per ordinare è più veloce chiamare. Per tutto il resto (feste, ordini grandi, informazioni) scrivici qui.</p>
+        <p>Per ordinare: online o al telefono. Per feste e ordini grandi, scrivici.</p>
         <p>Email: <a href="mailto:{EMAIL}" data-email>{EMAIL}</a></p>
       </div>
       <div class="riquadro rivela" data-ritardo="1">

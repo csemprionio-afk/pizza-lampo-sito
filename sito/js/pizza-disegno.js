@@ -490,5 +490,63 @@
     c.fillStyle = "rgba(60,110,40,.9)"; for (var j = 0; j < 30; j++) c.fillRect((rnd() - 0.5) * R, -R * 0.5 + rnd() * R * 0.5, R * 0.01, R * 0.008);
   }
 
-  window.PL_PIZZA = { disegna: disegna, tipoDi: tipoDi };
+  /* ---------- pizze con la FOTO vera (ritagliata), mostrate a spicchi ---------- */
+  var FOTO = { "lampo d'oro": "img/pizze/lampo-doro.webp", "lampo arancione": "img/pizze/lampo-arancione.webp" };
+  var cacheImg = {};
+  function chiaveFoto(nome) { return norm(nome).replace(/[’`]/g, "'"); }
+  function fotoDi(nome) { return FOTO[chiaveFoto(nome)] || null; }
+  function caricaFoto(src) {
+    if (cacheImg[src]) return cacheImg[src];
+    cacheImg[src] = new Promise(function (ok, no) { var im = new Image(); im.decoding = "async"; im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
+    return cacheImg[src];
+  }
+  function easeOut(x) { var c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  /* t da 0 (spicchi sparsi) a 1 (pizza intera, tagliata in 8) */
+  function spicchi(canvas, img, t, opz) {
+    opz = opz || {};
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), css = opz.lato || canvas.clientWidth || 300, W = Math.round(css * dpr);
+    if (canvas.width !== W) { canvas.width = W; canvas.height = W; }
+    var c = canvas.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, W);
+    var R = W * 0.46, N = 8;
+    c.save(); c.translate(W / 2, W / 2);
+    for (var i = 0; i < N; i++) {
+      var a0 = i / N * TAU - Math.PI / 2, a1 = (i + 1) / N * TAU - Math.PI / 2, am = (a0 + a1) / 2;
+      var ti = Math.max(0, Math.min(1, (t - i * 0.055) / 0.6)), e = easeOut(ti);
+      if (ti <= 0) continue;
+      var d = (1 - e) * R * 0.7, rot = (1 - e) * (i % 2 ? 0.7 : -0.7);
+      c.save();
+      c.globalAlpha = Math.min(1, ti * 1.6);
+      c.translate(Math.cos(am) * d, Math.sin(am) * d); c.rotate(rot);
+      c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, a0, a1); c.closePath();
+      ombra(c, R * 0.06 * (1 - e) + R * 0.03, R * 0.03, "rgba(0,0,0,.45)");
+      c.fillStyle = "#000"; c.fill(); noOmbra(c);
+      c.clip(); c.drawImage(img, -R, -R, R * 2, R * 2);
+      c.restore();
+    }
+    /* i tagli del coltello sulla pizza intera */
+    if (t >= 1) {
+      c.strokeStyle = "rgba(40,20,10,.28)"; c.lineWidth = Math.max(1, W * 0.004);
+      for (var k = 0; k < N / 2; k++) { var a = k / N * TAU - Math.PI / 2; c.beginPath(); c.moveTo(Math.cos(a) * R * 0.97, Math.sin(a) * R * 0.97); c.lineTo(-Math.cos(a) * R * 0.97, -Math.sin(a) * R * 0.97); c.stroke(); }
+    }
+    c.restore();
+  }
+  /* disegna la foto: con animazione a spicchi (se il movimento è permesso) */
+  function foto(canvas, src, opz) {
+    opz = opz || {};
+    return caricaFoto(src).then(function (img) {
+      var poco = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!opz.anima || poco) { spicchi(canvas, img, 1, opz); return; }
+      var t0 = performance.now(), dur = opz.durata || 1100, id = (canvas.__giro = (canvas.__giro || 0) + 1);
+      return new Promise(function (fine) {
+        (function passo(now) {
+          if (canvas.__giro !== id) return fine();
+          var t = Math.min(1, (now - t0) / dur);
+          spicchi(canvas, img, t, opz);
+          if (t < 1) requestAnimationFrame(passo); else fine();
+        })(t0);
+      });
+    });
+  }
+
+  window.PL_PIZZA = { disegna: disegna, tipoDi: tipoDi, fotoDi: fotoDi, foto: foto };
 })();

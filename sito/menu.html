@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=16">
+  <link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body class="con-carrello">
 <a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
@@ -62,14 +62,14 @@
       </div>
       <div class="vetrina__testo">
         <div class="vetrina__scheda" data-vt-testo aria-live="polite">
-          <p class="vetrina__dove"><span data-vt-tipo>Speciali Lampo</span> <span aria-hidden="true">·</span> <span data-vt-pos>01 / 12</span></p>
-          <h2 class="vetrina__nome" data-vt-nome>Pizza Lampo</h2>
-          <p class="vetrina__ing" data-vt-ing>Pomodoro, mozzarella, friggitelli, salame piccante, pancetta</p>
+          <p class="vetrina__dove"><span data-vt-tipo>Speciali Lampo</span> <span aria-hidden="true">·</span> <span data-vt-pos>01 / 14</span></p>
+          <h2 class="vetrina__nome" data-vt-nome>Lampo d'oro</h2>
+          <p class="vetrina__ing" data-vt-ing>datterino giallo, fiordilatte, speck, pomodorini, rucola, parmigiano, melograno</p>
           <p class="vetrina__all" data-vt-all>Allergeni: Glutine, Latte</p>
         </div>
         <div class="vetrina__azioni">
-          <strong class="vetrina__prezzo" data-vt-prezzo>€ 9,50</strong>
-          <button class="pulsante pulsante--rosso vetrina__aggiungi" type="button" data-vt-aggiungi data-aggiungi="Pizza Lampo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Aggiungi</button>
+          <strong class="vetrina__prezzo" data-vt-prezzo>€ 10,00</strong>
+          <button class="pulsante pulsante--rosso vetrina__aggiungi" type="button" data-vt-aggiungi data-aggiungi="Lampo d'oro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Aggiungi</button>
           <button class="pulsante pulsante--contorno" type="button" data-vt-ing-btn>Ingredienti</button>
         </div>
         <div class="vetrina__nav">
@@ -84,11 +84,12 @@
       </div>
       <div class="vetrina__palco" data-vt-palco>
         <canvas class="vetrina__dopo" data-vt-dopo aria-hidden="true" hidden></canvas>
+        <img class="vetrina__primo" src="img/pizze/lampo-doro.webp" width="720" height="720" alt="" aria-hidden="true" fetchpriority="high" data-vt-primo>
         <canvas class="vetrina__pizza" data-vt-c1 aria-hidden="true"></canvas>
         <canvas class="vetrina__pizza" data-vt-c2 aria-hidden="true"></canvas>
         <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--sx" type="button" data-vt-prec aria-label="Pizza precedente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
         <button class="vetrina__freccia vetrina__freccia--palco vetrina__freccia--dx" type="button" data-vt-succ aria-label="Pizza successiva"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-        <p class="vetrina__nota">Disegno illustrativo, fatto dagli ingredienti</p>
+        <p class="vetrina__nota" data-vt-nota>Foto della pizza Lampo d'oro</p>
       </div>
     </div>
   </section>
@@ -116,6 +117,24 @@
     <section class="categoria" id="speciali">
       <h2 class="rivela">Le speciali Lampo</h2>
       <ul class="voci">
+        <li class="voce" data-testo="lampo d'oro datterino giallo, fiordilatte, speck, pomodorini, rucola, parmigiano, melograno">
+          <div class="voce__info">
+            <span class="voce__nome">Lampo d'oro</span>
+            <span class="voce__ingredienti">datterino giallo, fiordilatte, speck, pomodorini, rucola, parmigiano, melograno</span>
+            <span class="voce__allergeni">Allergeni: Glutine, Latte</span>
+          </div>
+          <span class="voce__prezzo">€ 10,00</span>
+          <button class="pulsante-aggiungi" type="button" data-aggiungi="Lampo d'oro" aria-label="Aggiungi Lampo d'oro al carrello"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </li>
+        <li class="voce" data-testo="lampo arancione datterino giallo, fiordilatte, pancetta, patate dolci">
+          <div class="voce__info">
+            <span class="voce__nome">Lampo arancione</span>
+            <span class="voce__ingredienti">datterino giallo, fiordilatte, pancetta, patate dolci</span>
+            <span class="voce__allergeni">Allergeni: Glutine, Latte</span>
+          </div>
+          <span class="voce__prezzo">€ 10,00</span>
+          <button class="pulsante-aggiungi" type="button" data-aggiungi="Lampo arancione" aria-label="Aggiungi Lampo arancione al carrello"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </li>
         <li class="voce" data-testo="pizza lampo pomodoro, mozzarella, friggitelli, salame piccante, pancetta">
           <div class="voce__info">
             <span class="voce__nome">Pizza Lampo</span>
@@ -1501,15 +1520,15 @@
   <a class="pulsante pulsante--rosso" href="menu.html">Ordina online</a>
 </div>
 
-<script src="js/dati.js?v=16" defer></script>
-<script src="js/main.js?v=16" defer></script>
-<script src="js/menu-dati.js?v=16" defer></script>
-<script src="js/firebase-config.js?v=16" defer></script>
-<script src="js/forno.js?v=16" defer></script>
-<script src="js/servizio.js?v=16" defer></script>
-<script src="js/carrello.js?v=16" defer></script>
-<script src="js/pizza-disegno.js?v=16" defer></script>
-<script src="js/vetrina.js?v=16" defer></script>
-<script src="js/disponibilita.js?v=16" defer></script>
+<script src="js/dati.js?v=17" defer></script>
+<script src="js/main.js?v=17" defer></script>
+<script src="js/menu-dati.js?v=17" defer></script>
+<script src="js/firebase-config.js?v=17" defer></script>
+<script src="js/forno.js?v=17" defer></script>
+<script src="js/servizio.js?v=17" defer></script>
+<script src="js/carrello.js?v=17" defer></script>
+<script src="js/pizza-disegno.js?v=17" defer></script>
+<script src="js/vetrina.js?v=17" defer></script>
+<script src="js/disponibilita.js?v=17" defer></script>
 </body>
 </html>

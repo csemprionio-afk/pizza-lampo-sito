@@ -17,7 +17,11 @@
   var tele = [$("[data-vt-c1]"), $("[data-vt-c2]")], attiva = 0;
   var stato = { tipo: "speciali", i: 0 };
 
-  function pizze(tipo) { return C.elenco().filter(function (v) { return v.c === tipo && v.md !== "parti"; }); }
+  /* le pizze con la foto vera (le novità) vengono per prime */
+  function pizze(tipo) {
+    var l = C.elenco().filter(function (v) { return v.c === tipo && v.md !== "parti"; });
+    return l.filter(function (v) { return P.fotoDi(v.n); }).concat(l.filter(function (v) { return !P.fotoDi(v.n); }));
+  }
   function corrente() { var l = pizze(stato.tipo); if (!l.length) return null; stato.i = (stato.i + l.length) % l.length; return l[stato.i]; }
   function due(n) { return (n < 10 ? "0" : "") + n; }
   function nomeTipo(t) { for (var i = 0; i < TIPI.length; i++) if (TIPI[i][0] === t) return TIPI[i][1]; return ""; }
@@ -42,6 +46,7 @@
     $("[data-vt-pos]").textContent = due(stato.i + 1) + " / " + due(l.length);
     $("[data-vt-nome]").textContent = v.n;
     $("[data-vt-ing]").textContent = v.i || "";
+    var nota = $("[data-vt-nota]"); if (nota) nota.textContent = P.fotoDi(v.n) ? "Immagine illustrativa" : "Disegno illustrativo, fatto dagli ingredienti";
     $("[data-vt-all]").textContent = "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).filter(Boolean).join(", ") || "nessuno dei 14 principali");
     prezzi(v);
   }
@@ -61,7 +66,22 @@
   function mostra(dir) {
     var v = corrente(); if (!v) return;
     scrivi(v);
-    var nuova = tele[1 - attiva], vecchia = tele[attiva];
+    var nuova = tele[1 - attiva], vecchia = tele[attiva], src = P.fotoDi(v.n);
+    box.classList.toggle("vetrina--foto", !!src);
+    if (src) {
+      /* foto vera: la pizza arriva a spicchi */
+      nuova.__giro = (nuova.__giro || 0) + 1;
+      var ctx = nuova.getContext("2d"); ctx.clearRect(0, 0, nuova.width, nuova.height);
+      vecchia.className = !poco && dir ? "vetrina__pizza vetrina__pizza--su vetrina__pizza--esce-" + (dir > 0 ? "sx" : "dx") : "vetrina__pizza";
+      nuova.className = "vetrina__pizza vetrina__pizza--su";
+      attiva = 1 - attiva;
+      var primo = $("[data-vt-primo]");
+      P.foto(nuova, src, { anima: !primo || !!dir }).then(function () { if (primo) { primo.remove(); primo = null; } })
+        .catch(function () { try { P.disegna(nuova, v, {}); } catch (e) {} });
+      testoCambia(dir); prossima();
+      return;
+    }
+    var pr = $("[data-vt-primo]"); if (pr) pr.remove();
     try { P.disegna(nuova, v, {}); } catch (e) { /* senza disegno resta il testo */ }
     if (poco || !dir) {
       vecchia.className = "vetrina__pizza"; nuova.className = "vetrina__pizza vetrina__pizza--su";
@@ -72,12 +92,22 @@
       nuova.className = "vetrina__pizza vetrina__pizza--su vetrina__pizza--arriva";
     }
     attiva = 1 - attiva;
-    box.querySelector("[data-vt-testo]").classList.remove("vetrina__scheda--cambia");
-    if (!poco && dir) { void box.offsetWidth; box.querySelector("[data-vt-testo]").classList.add("vetrina__scheda--cambia"); }
-    /* la prossima pizza, piccola e sfocata, in attesa */
+    testoCambia(dir); prossima();
+  }
+  function testoCambia(dir) {
+    var t = box.querySelector("[data-vt-testo]");
+    t.classList.remove("vetrina__scheda--cambia");
+    if (!poco && dir) { void box.offsetWidth; t.classList.add("vetrina__scheda--cambia"); }
+  }
+  /* la prossima pizza, piccola e sfocata, in attesa */
+  function prossima() {
     var l = pizze(stato.tipo), dopo = l[(stato.i + 1) % l.length], piccola = $("[data-vt-dopo]");
-    if (piccola && dopo && l.length > 1) { try { P.disegna(piccola, dopo, {}, { lato: 220 }); piccola.hidden = false; } catch (e) { piccola.hidden = true; } }
-    else if (piccola) piccola.hidden = true;
+    if (!piccola) return;
+    if (!dopo || l.length < 2) { piccola.hidden = true; return; }
+    var src = P.fotoDi(dopo.n);
+    piccola.hidden = false;
+    if (src) P.foto(piccola, src, { lato: 220 }).catch(function () { piccola.hidden = true; });
+    else { try { P.disegna(piccola, dopo, {}, { lato: 220 }); } catch (e) { piccola.hidden = true; } }
   }
   function vai(d) { stato.i += d; mostra(d); }
   box.querySelectorAll("[data-vt-prec]").forEach(function (b) { b.addEventListener("click", function () { vai(-1); }); });
@@ -119,7 +149,9 @@
   var largo = window.innerWidth;
   window.addEventListener("resize", function () {
     if (Math.abs(window.innerWidth - largo) < 40) return; largo = window.innerWidth;
-    var v = corrente(); if (v) try { P.disegna(tele[attiva], v, {}); } catch (e) {}
+    var v = corrente(); if (!v) return;
+    var src = P.fotoDi(v.n);
+    if (src) P.foto(tele[attiva], src, {}).catch(function () {}); else try { P.disegna(tele[attiva], v, {}); } catch (e) {}
   });
 
   box.classList.add("vetrina--pronta");

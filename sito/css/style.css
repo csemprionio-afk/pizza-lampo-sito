@@ -1338,3 +1338,43 @@ details summary { cursor: pointer; font-weight: 800; }
 @media (max-width: 899px) { .vetrina .pill-forno { min-height: 2.15rem; } }
 .vetrina .pill-forno:empty { visibility: hidden; }
 .vetrina__spento { visibility: hidden; }
+
+/* =========================================================
+   21. Ordine sul telefono: compatto, niente sovrapposizioni
+   ========================================================= */
+.passo__aiuto[data-info-forno] { display: flex; align-items: center; gap: .5rem; font-size: .92rem; font-weight: 600; margin: -.2rem 0 .8rem; }
+.in-diretta { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--oliva); box-shadow: 0 0 0 0 rgba(90,120,40,.5); animation: pulsa 1.8s infinite; }
+@media (prefers-reduced-motion: reduce) { .in-diretta { animation: none; } }
+.primo-libero { font-size: 1rem; display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.primo-libero strong { font-size: 1.35rem; }
+.ora.ora--consigliata:not(.scelta) { box-shadow: 0 0 0 3px var(--arancio); }
+.conferma-legale { font-size: .82rem; color: var(--marrone-chiaro); margin: 1rem .2rem .6rem; line-height: 1.5; }
+@media (max-width: 699px) {
+  .pagina-modulo .testata h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .passo { padding: 1rem; border-width: 2px; border-radius: 18px; }
+  .passo h2 { font-size: 1.45rem; gap: .5rem; }
+  .passo__n { width: 32px; height: 32px; font-size: 1.05rem; }
+  .ordine { display: grid; gap: .9rem; }
+  .orari { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+  .ora { padding: .5rem .1rem .45rem; border-radius: 12px; font-size: .95rem; border-width: 1.5px; min-height: 3rem; }
+  .ora__barra { width: 70%; height: 5px; }
+  .ora small { font-size: .62rem; }
+  .giorni { gap: .4rem; margin-bottom: .7rem; }
+  .giorno { padding: .5rem; border-radius: 12px; }
+  .legenda { font-size: .78rem; }
+  .totale { padding: .7rem 0; }
+  .totale strong { font-size: 1.6rem; }
+  .conferma { bottom: .5rem; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .3rem .7rem; padding: .65rem .7rem .65rem 1rem; border-radius: 18px; }
+  .conferma__riepilogo { font-size: .86rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .conferma .pulsante--grande { padding: .75rem 1.1rem; font-size: 1rem; min-height: 2.9rem; white-space: nowrap; }
+  .conferma .modulo__esito { grid-column: 1 / -1; margin: 0; font-size: .85rem; }
+  .conferma .modulo__esito:empty { display: none; }
+  .riga-carrello { padding: .7rem 0; }
+}
+.etichette { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; margin: .2rem 0 1rem; }
+.etichette li { padding: .4rem .85rem; border-radius: var(--raggio-pillola); background: var(--crema); border: 1.5px solid rgba(51,23,26,.2); font-weight: 700; font-size: .92rem; color: var(--marrone); }
+.orizzontale__sotto { margin: .3rem 0 0; color: var(--marrone-chiaro); font-size: 1rem; }
+.in-breve { background: var(--crema); border: 2px solid var(--marrone); border-radius: 18px; padding: 1rem 1.2rem; margin-bottom: 1.6rem; }
+.in-breve strong:first-child { display: block; font-family: var(--font-titoli); font-size: 1.3rem; color: var(--rosso); margin-bottom: .3rem; font-weight: 400; }
+.in-breve ul { margin: 0; padding-left: 1.1rem; display: grid; gap: .3rem; }
+.vetrina__primo { position: absolute; inset: 7.7%; width: 84.6%; height: 84.6%; object-fit: contain; filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); }

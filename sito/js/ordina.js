@@ -65,7 +65,10 @@
 
     var bis = C.bisogno(), lista = F.orari(giornoScelto, bis);
     var n = bis.tonde + bis.fam + bis.metro;
-    $("[data-info-forno]").textContent = "Orari calcolati in diretta dal forno della pizzeria" + (n ? " per " + n + (n === 1 ? " pizza." : " pizze.") : ".");
+    /* il cliente vede che gli orari arrivano in diretta dal forno della cassa, e quando sono stati aggiornati */
+    var info = $("[data-info-forno]");
+    info.innerHTML = '<span class="in-diretta" aria-hidden="true"></span><span>In diretta dal forno della pizzeria' + (pub && pub.at ? " · aggiornato alle " + F.ora(pub.at) : "") + "</span>";
+    info.title = n ? "Orari calcolati per " + n + (n === 1 ? " pizza" : " pizze") : "";
     if (!lista.length) { box.innerHTML = '<p class="nota-orari">Nessun orario di ritiro per questo giorno.</p>'; oraScelta = 0; return aggiornaConferma(); }
     if (oraScelta && !lista.some(function (o) { return o.t === oraScelta && o.ok; })) {
       /* l'orario scelto si è appena riempito (altri ordini o la cassa): lo diciamo, non lo togliamo in silenzio */
@@ -76,12 +79,12 @@
     /* consigliato: il primo orario in cui il forno ha ancora spazio largo; se non c'è, il primo possibile */
     var possibili = lista.filter(function (o) { return o.ok; });
     var primo = possibili.filter(function (o) { return o.livello === "libero"; })[0] || possibili[0];
-    box.innerHTML = (primo ? '<p class="primo-libero">Orario consigliato dal forno: <strong>' + primo.ora + '</strong> <button type="button" class="link" data-scegli="' + primo.t + '">Scegli questo</button><br><small>Puoi scegliere anche un altro orario libero qui sotto.</small></p>'
+    box.innerHTML = (primo ? '<p class="primo-libero">Consigliato: <strong>' + primo.ora + '</strong> <button type="button" class="link" data-scegli="' + primo.t + '">Scegli</button></p>'
       : '<p class="nota-orari">Il forno è pieno per questo giorno con questo ordine: prova domani o chiamaci.</p>') +
       lista.map(function (o) {
         var etich = !o.ok ? "Pieno" : o.livello === "quasi" ? "Ultimi posti" : "Libero";
         return '<button type="button" class="ora ora--' + o.livello + (oraScelta === o.t ? " scelta" : "") + (primo && o.t === primo.t ? " ora--consigliata" : "") + '" data-t="' + o.t + '"' + (o.ok ? "" : " disabled") +
-          ' aria-pressed="' + (oraScelta === o.t) + '" aria-label="Ritiro alle ' + o.ora + ", " + etich + '">' + o.ora + '<i class="ora__barra" data-occ="' + (o.ok ? Math.min(100, Math.round(o.liberi / 12 * 100)) : 100) + '"></i><small>' + etich + "</small></button>";
+          ' aria-pressed="' + (oraScelta === o.t) + '" aria-label="Ritiro alle ' + o.ora + ", " + etich + '">' + o.ora + '<i class="ora__barra" data-occ="' + (o.ok ? Math.min(100, Math.round(o.liberi / 12 * 100)) : 100) + '"></i>' + (o.livello === "libero" && o.ok ? "" : "<small>" + (o.ok ? "Ultimi" : "Pieno") + "</small>") + "</button>";
       }).join("") + '<p class="legenda"><span class="l-libero"></span>libero <span class="l-quasi"></span>ultimi posti <span class="l-pieno"></span>pieno</p>';
     box.querySelectorAll(".ora__barra").forEach(function (i) { i.style.setProperty("--occ", i.getAttribute("data-occ") + "%"); });
     box.querySelectorAll(".ora:not([disabled]), [data-scegli]").forEach(function (b) {
@@ -103,7 +106,7 @@
     else if (!oraScelta) t = "Scegli un orario di ritiro.";
     else if (!u) t = "Entra con Google per confermare (in alto, «I tuoi dati»).";
     else if (!u.completo) t = "Completa nome e telefono per confermare.";
-    else t = "Ritiro " + (giornoScelto.etichetta === "Oggi" ? "oggi" : giornoScelto.etichetta.toLowerCase()) + " alle " + F.ora(oraScelta) + " · " + F.euro(C.totale()) + " da pagare in pizzeria";
+    else t = "Ritiro " + (giornoScelto.etichetta === "Oggi" ? "oggi" : giornoScelto.etichetta.toLowerCase()) + " alle " + F.ora(oraScelta) + " · " + F.euro(C.totale()) + ", paghi al ritiro";
     $("[data-riepilogo]").textContent = t;
   }
 
