@@ -145,6 +145,37 @@
     spicchio: [spicchio()],
     farina: [farina()]
   };
+  /* spicchi VERI: tagliati dalle foto di Lampo d'oro e Lampo arancione (stesso sito, nessun server esterno).
+     Finché le foto non sono caricate si vede lo spicchio disegnato. */
+  function spicchioFoto(img, quale) {
+    var c = nuovaTela(320, 320), g = c.getContext("2d"), R = 242, a0 = .124, a1 = 1.446;
+    g.translate(40, 40);
+    g.save();
+    g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath(); g.fillStyle = "#C98A45"; g.fill();
+    g.restore();
+    g.save();
+    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath(); g.clip();
+    /* la punta dello spicchio è il centro della pizza: la foto si ruota per prendere spicchi diversi */
+    g.rotate(-quale * Math.PI / 3);
+    g.drawImage(img, -R * 1.03, -R * 1.03, R * 2.06, R * 2.06);
+    g.restore();
+    return c;
+  }
+  [["img/pizze/lampo-doro.webp", [0, 3]], ["img/pizze/lampo-arancione.webp", [1, 4]]].forEach(function (f, n) {
+    var im = new Image(); im.decoding = "async";
+    im.onload = function () {
+      var nuovi = f[1].map(function (q) { return spicchioFoto(im, q); });
+      if (SPRITE.spicchio.length === 1 && SPRITE.spicchio[0].__disegnato) SPRITE.spicchio = [];
+      SPRITE.spicchio = SPRITE.spicchio.concat(nuovi);
+      var k = 0;
+      oggetti.forEach(function (o) { if (o.tipo === "spicchio") o.img = SPRITE.spicchio[k++ % SPRITE.spicchio.length]; });
+      if (protagonista) protagonista.img = SPRITE.spicchio[0];
+      richiedi();
+    };
+    im.src = f[0];
+  });
+  SPRITE.spicchio[0].__disegnato = true;
   // proporzioni: [tipo, peso, dimensione]
   var TIPI = [["pomodoro", 4, 95], ["mozzarella", 4, 110], ["basilico", 5, 100], ["oliva", 3, 45], ["spicchio", 2, 260], ["farina", 6, 22]];
 
@@ -173,9 +204,10 @@
     });
   }
   // uno spicchio "protagonista" al centro, davanti alla telecamera
-  oggetti.push(telefono
+  var protagonista = telefono
     ? { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 300, x: 70, y: 430, z: 520, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 }
-    : { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 340, x: 120, y: 40, z: 600, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 });
+    : { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 340, x: 120, y: 40, z: 600, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 };
+  oggetti.push(protagonista);
 
   /* ---------- Dimensioni e scorrimento ---------- */
   var W = 0, H = 0, focale = 700, aspetto = 1, ingrandisci = 1;

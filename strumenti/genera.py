@@ -11,7 +11,7 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Pizza+Lampo+Via+Mentana+
 MAPS_EMBED = "https://www.google.com/maps?q=Pizza+Lampo+Via+Mentana+32%2FA+Terni&output=embed"
 RECENSIONI = "https://share.google/dyxHJTzcALgBbcPX9"
 PIVA, EMAIL = "01735880559", "eaglecompanysrls1@gmail.com"
-VER = "17"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
+VER = "18"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
 
 # ---------- icone ----------
 I_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
@@ -240,7 +240,7 @@ home = testa("Pizza Lampo Terni – Pizza al forno a legna da asporto | Ordina o
       <div class="contenitore volo__testi">
         <div class="volo__passo volo__passo--eroe attivo" data-da="0" data-a="0.2">
           <p class="occhiello">Pizzeria da asporto · Terni</p>
-          <h1 class="volo__titolo volo__titolo--lungo"><span>Pizza al forno a legna,</span><br><span class="volo__accento">da asporto a Terni.</span></h1>
+          <h1 class="volo__titolo volo__titolo--lungo"><span>Pizza al forno a&nbsp;legna,</span><br><span class="volo__accento">da asporto a&nbsp;Terni.</span></h1>
           <p class="volo__sotto">Solo ritiro al banco, in Via Mentana 32/A. Niente consegna a domicilio.</p>
           <div class="azioni">
             <a class="pulsante pulsante--arancio" href="menu.html">Ordina ora {I_FRECCIA}</a>
