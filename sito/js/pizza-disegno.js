@@ -494,7 +494,18 @@
   var FOTO = { "lampo d'oro": "img/pizze/lampo-doro.webp", "lampo arancione": "img/pizze/lampo-arancione.webp" };
   var cacheImg = {};
   function chiaveFoto(nome) { return norm(nome).replace(/[’`]/g, "'"); }
-  function fotoDi(nome) { return FOTO[chiaveFoto(nome)] || null; }
+  /* v19: le foto messe nella cassa (arrivano da /api/foto-pizze, solo lettura) */
+  var FOTO_CASSA = {};
+  function fotoDi(nome) { var k = chiaveFoto(nome); return FOTO[k] || FOTO_CASSA[k] || null; }
+  function novita(nome) { return !!FOTO[chiaveFoto(nome)]; }
+  function impostaFotoCassa(l) {
+    var n = 0;
+    (l || []).forEach(function (x) {
+      if (!x || typeof x.id !== "string" || !/^p_[A-Za-z0-9_-]{1,60}$/.test(x.id) || !x.n) return;
+      FOTO_CASSA[chiaveFoto(x.n)] = "/api/foto-pizza/" + x.id + "?v=" + (Number(x.at) || 0); n++;
+    });
+    return n;
+  }
   function caricaFoto(src) {
     if (cacheImg[src]) return cacheImg[src];
     cacheImg[src] = new Promise(function (ok, no) { var im = new Image(); im.decoding = "async"; im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
@@ -520,7 +531,10 @@
       c.beginPath(); c.moveTo(0, 0); c.arc(0, 0, R, a0, a1); c.closePath();
       ombra(c, R * 0.06 * (1 - e) + R * 0.03, R * 0.03, "rgba(0,0,0,.45)");
       c.fillStyle = "#000"; c.fill(); noOmbra(c);
-      c.clip(); c.drawImage(img, -R, -R, R * 2, R * 2);
+      c.clip();
+      /* foto quadrata o no: si prende il quadrato centrale (come il cerchio della cassa) */
+      var iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, q = Math.min(iw, ih);
+      c.drawImage(img, (iw - q) / 2, (ih - q) / 2, q, q, -R, -R, R * 2, R * 2);
       c.restore();
     }
     /* i tagli del coltello sulla pizza intera */
@@ -548,5 +562,6 @@
     });
   }
 
-  window.PL_PIZZA = { disegna: disegna, tipoDi: tipoDi, fotoDi: fotoDi, foto: foto };
+  function precarica(src) { if (src) caricaFoto(src).catch(function () {}); }
+  window.PL_PIZZA = { disegna: disegna, tipoDi: tipoDi, fotoDi: fotoDi, foto: foto, novita: novita, impostaFotoCassa: impostaFotoCassa, precarica: precarica };
 })();

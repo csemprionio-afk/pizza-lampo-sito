@@ -17,10 +17,11 @@
   var tele = [$("[data-vt-c1]"), $("[data-vt-c2]")], attiva = 0;
   var stato = { tipo: "speciali", i: 0 };
 
-  /* le pizze con la foto vera (le novità) vengono per prime */
+  /* le novità (Lampo d'oro e Lampo arancione) vengono per prime; l'ordine non cambia quando arrivano le foto della cassa */
   function pizze(tipo) {
     var l = C.elenco().filter(function (v) { return v.c === tipo && v.md !== "parti"; });
-    return l.filter(function (v) { return P.fotoDi(v.n); }).concat(l.filter(function (v) { return !P.fotoDi(v.n); }));
+    var nov = P.novita || P.fotoDi;
+    return l.filter(function (v) { return nov(v.n); }).concat(l.filter(function (v) { return !nov(v.n); }));
   }
   function corrente() { var l = pizze(stato.tipo); if (!l.length) return null; stato.i = (stato.i + l.length) % l.length; return l[stato.i]; }
   function due(n) { return (n < 10 ? "0" : "") + n; }
@@ -46,7 +47,7 @@
     $("[data-vt-pos]").textContent = due(stato.i + 1) + " / " + due(l.length);
     $("[data-vt-nome]").textContent = v.n;
     $("[data-vt-ing]").textContent = v.i || "";
-    var nota = $("[data-vt-nota]"); if (nota) nota.textContent = P.fotoDi(v.n) ? "Immagine illustrativa" : "Disegno illustrativo, fatto dagli ingredienti";
+    var nota = $("[data-vt-nota]"); if (nota) nota.textContent = P.fotoDi(v.n) ? "Immagine illustrativa" : "Disegno illustrativo";
     $("[data-vt-all]").textContent = "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).filter(Boolean).join(", ") || "nessuno dei 14 principali");
     prezzi(v);
   }
@@ -104,7 +105,8 @@
     var l = pizze(stato.tipo), dopo = l[(stato.i + 1) % l.length], piccola = $("[data-vt-dopo]");
     if (!piccola) return;
     if (!dopo || l.length < 2) { piccola.hidden = true; return; }
-    var src = P.fotoDi(dopo.n);
+    var src = P.fotoDi(dopo.n), prima = l[(stato.i - 1 + l.length) % l.length];
+    if (P.precarica && prima) P.precarica(P.fotoDi(prima.n));
     piccola.hidden = false;
     if (src) P.foto(piccola, src, { lato: 220 }).catch(function () { piccola.hidden = true; });
     else { try { P.disegna(piccola, dopo, {}, { lato: 220 }); } catch (e) { piccola.hidden = true; } }
@@ -156,4 +158,22 @@
 
   box.classList.add("vetrina--pronta");
   mostra(0);
+
+  /* v19: le foto delle pizze messe nella cassa. Se non arrivano, restano i disegni (nessun errore). */
+  if (P.impostaFotoCassa && window.fetch) {
+    fetch("/api/foto-pizze", { headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (l) {
+        if (!Array.isArray(l) || !P.impostaFotoCassa(l)) return;
+        var v = corrente(), cv = tele[attiva], src = v && P.fotoDi(v.n);
+        if (src && !P.novita(v.n)) {
+          /* la pizza che si sta guardando diventa la foto vera, a spicchi */
+          box.classList.add("vetrina--foto");
+          var nota = $("[data-vt-nota]"); if (nota) nota.textContent = "Immagine illustrativa";
+          P.foto(cv, src, { anima: true }).catch(function () { try { P.disegna(cv, v, {}); } catch (e) {} });
+        }
+        prossima();
+      })
+      .catch(function () {});
+  }
 })();

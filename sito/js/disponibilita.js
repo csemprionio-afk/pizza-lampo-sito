@@ -18,14 +18,14 @@
   function aggiorna() {
     if (pub === undefined) return;
     var fin = F.finestraOrdini();
-    if (!fin.aperta) return scrivi("Ordini dal sito dalle " + fin.da + " alle " + fin.a + " · ora chiamaci", "chiuso", true);
+    if (!fin.aperta) return scrivi("Ordini online " + fin.da + "–" + fin.a + " · ora chiamaci", "chiuso", true);
     if (!F.attivo(pub)) return scrivi("Ordini online chiusi ora · chiamaci", "chiuso");
     var b = C ? C.bisogno() : { tonde: 1, fam: 0, metro: 0 };
     if (!b.tonde && !b.fam && !b.metro) b.tonde = 1;
     var giorni = F.giorni(pub);
     for (var i = 0; i < giorni.length; i++) {
       var o = F.orari(giorni[i], b).filter(function (x) { return x.ok; })[0];
-      if (o) return scrivi("Primo ritiro libero: " + (giorni[i].etichetta === "Oggi" ? "oggi" : giorni[i].etichetta.toLowerCase()) + " alle " + o.ora, "aperto");
+      if (o) return scrivi("Primo ritiro: " + (giorni[i].etichetta === "Oggi" ? "oggi" : giorni[i].etichetta.toLowerCase()) + " alle " + o.ora, "aperto");
     }
     scrivi("Forno pieno · chiamaci", "chiuso");
   }

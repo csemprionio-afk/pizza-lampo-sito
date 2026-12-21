@@ -8,6 +8,9 @@
    - /api/sito            menu, ingredienti e orari liberi (pub/sito)
    - /api/foto            elenco delle foto caricate dall'area riservata
    - /api/foto/<id>/<th|img>  la foto (miniatura o grande)
+   - /api/foto-pizze      elenco delle foto delle pizze della cassa (solo nome e data)
+   - /api/foto-pizza/<id> la foto della pizza (420×420, la stessa della cassa)
+   Le foto delle pizze si LEGGONO soltanto: il sito non scrive mai nella cassa.
    Tutto il resto: i file del sito, come sempre.
    ========================================================= */
 const PROGETTO = "pizza-lampo-81991";
@@ -83,6 +86,29 @@ async function apiUnaFoto(id, misura, ctx) {
   return new Response(b, { headers: Object.assign({ "Content-Type": m[1], "Cache-Control": "public, max-age=86400" }, SICUREZZA) });
 }
 
+/* foto delle pizze messe nella cassa (raccolta «media»): se Firestore non le lascia leggere, elenco vuoto
+   e il sito continua con i disegni delle pizze, senza errori */
+async function apiFotoPizze(ctx) {
+  let d = null;
+  try { d = await leggi(BASE + "media?pageSize=150&mask.fieldPaths=name&mask.fieldPaths=at&key=" + CHIAVE, 120, ctx); } catch (e) { d = null; }
+  const l = ((d && d.documents) || []).map(doc => {
+    const o = oggetto(doc.fields || {});
+    return { id: doc.name.split("/").pop(), n: String(o.name || "").slice(0, 60), at: Number(o.at) || 0 };
+  }).filter(x => /^p_[A-Za-z0-9_-]{1,60}$/.test(x.id) && x.n);
+  return json(l, 200, 60);
+}
+
+async function apiFotoPizza(id, ctx) {
+  if (!/^p_[A-Za-z0-9_-]{1,60}$/.test(id)) return json({ errore: "foto" }, 404);
+  const d = await leggi(BASE + "media/" + id + "?mask.fieldPaths=d&key=" + CHIAVE, 600, ctx);
+  const s = d && d.fields && d.fields.d && d.fields.d.stringValue;
+  const m = /^data:(image\/(?:webp|jpeg|png));base64,(.+)$/.exec(s || "");
+  if (!m) return json({ errore: "foto" }, 404);
+  const bin = atob(m[2]), b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return new Response(b, { headers: Object.assign({ "Content-Type": m[1], "Cache-Control": "public, max-age=3600" }, SICUREZZA) });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -91,6 +117,9 @@ export default {
       try {
         if (url.pathname === "/api/sito") return await apiSito(ctx);
         if (url.pathname === "/api/foto") return await apiFoto(ctx);
+        if (url.pathname === "/api/foto-pizze") return await apiFotoPizze(ctx);
+        const fp = /^\/api\/foto-pizza\/([^/]+)$/.exec(url.pathname);
+        if (fp) return await apiFotoPizza(fp[1], ctx);
         const m = /^\/api\/foto\/([^/]+)\/(th|img)$/.exec(url.pathname);
         if (m) return await apiUnaFoto(m[1], m[2], ctx);
         return json({ errore: "non trovato" }, 404);
