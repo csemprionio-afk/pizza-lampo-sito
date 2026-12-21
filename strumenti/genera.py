@@ -11,7 +11,7 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Pizza+Lampo+Via+Mentana+
 MAPS_EMBED = "https://www.google.com/maps?q=Pizza+Lampo+Via+Mentana+32%2FA+Terni&output=embed"
 RECENSIONI = "https://share.google/dyxHJTzcALgBbcPX9"
 PIVA, EMAIL = "01735880559", "eaglecompanysrls1@gmail.com"
-VER = "19"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
+VER = "20"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
 
 # ---------- icone ----------
 I_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'

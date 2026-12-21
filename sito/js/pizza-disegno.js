@@ -495,14 +495,20 @@
   var cacheImg = {};
   function chiaveFoto(nome) { return norm(nome).replace(/[’`]/g, "'"); }
   /* v19: le foto messe nella cassa (arrivano da /api/foto-pizze, solo lettura) */
-  var FOTO_CASSA = {};
-  function fotoDi(nome) { var k = chiaveFoto(nome); return FOTO[k] || FOTO_CASSA[k] || null; }
+  var FOTO_CASSA = {}, FOTO_SIMILI = {}, AT_CASSA = {}, AT_SIMILI = {};
+  /* «Haloween» e «Halloween» sono la stessa pizza: per il secondo tentativo le lettere doppie contano come una */
+  function simile(nome) { return chiaveFoto(nome).replace(/(.)\1+/g, "$1"); }
+  function fotoDi(nome) { var k = chiaveFoto(nome); return FOTO[k] || FOTO_CASSA[k] || FOTO_SIMILI[simile(nome)] || null; }
   function novita(nome) { return !!FOTO[chiaveFoto(nome)]; }
   function impostaFotoCassa(l) {
     var n = 0;
     (l || []).forEach(function (x) {
       if (!x || typeof x.id !== "string" || !/^p_[A-Za-z0-9_-]{1,60}$/.test(x.id) || !x.n) return;
-      FOTO_CASSA[chiaveFoto(x.n)] = "/api/foto-pizza/" + x.id + "?v=" + (Number(x.at) || 0); n++;
+      var at = Number(x.at) || 0, src = "/api/foto-pizza/" + x.id + "?v=" + at, k = chiaveFoto(x.n), s2 = simile(x.n);
+      /* se due foto hanno lo stesso nome vince la più recente */
+      if (!(k in AT_CASSA) || at >= AT_CASSA[k]) { FOTO_CASSA[k] = src; AT_CASSA[k] = at; }
+      if (!(s2 in AT_SIMILI) || at >= AT_SIMILI[s2]) { FOTO_SIMILI[s2] = src; AT_SIMILI[s2] = at; }
+      n++;
     });
     return n;
   }
