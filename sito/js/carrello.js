@@ -12,7 +12,27 @@
   var CHIAVE = "pl_carrello_v2";
   var VOCI = {}, vivo = false, EXTRA = [], DIETE = [], MENO = true;
   function norm(n) { return String(n || "").replace(/[’']/g, "'").trim().toLowerCase(); }
-  MENU.categorie.forEach(function (c) { c.voci.forEach(function (v) { VOCI[norm(v.n)] = Object.assign({ c: c.id, ok: true }, v); }); });
+  /* Allergeni: valgono quelli della cassa. In più, se un ingrediente scritto li contiene di sicuro (es. «noci» = frutta a guscio)
+     si aggiungono anche se in cassa qualcuno ha dimenticato la spunta. Non se ne toglie mai nessuno. */
+  var ALLERGENI_CERTI = [
+    [2, /gamber|scamp[io]/],
+    [3, /\buov[oa]\b|maionese|salsa rosa/],
+    [4, /tonno|acciug|\balici\b|salmone/],
+    [5, /arachid/],
+    [6, /\bsoia\b|nutella/],
+    [7, /mozzarell|fior ?di ?latte|gorgonzola|parmigiano|pecorino|\bgrana\b|burrata|stracciatella|stracchino|scamorza|taleggio|ricotta|provola|formagg|\bcacio\b|nutella/],
+    [8, /\bnoci\b|nocciol|pistacch|mandorl|nutella/],
+    [9, /\bsedano\b/],
+    [10, /senape/],
+    [11, /sesamo/],
+    [14, /cozz[ae]|vongol|calamar|\bpolpo\b/]
+  ];
+  function allergeni(v) {
+    var testo = norm(v.n + ", " + (v.i || "")), a = (v.a || []).slice();
+    ALLERGENI_CERTI.forEach(function (x) { if (a.indexOf(x[0]) === -1 && x[1].test(testo)) a.push(x[0]); });
+    return a.sort(function (x, y) { return x - y; });
+  }
+  MENU.categorie.forEach(function (c) { c.voci.forEach(function (v) { VOCI[norm(v.n)] = Object.assign({ c: c.id, ok: true }, v, { a: allergeni(v) }); }); });
 
   function voce(n) { return VOCI[norm(n)]; }
   function leggi() { try { return JSON.parse(localStorage.getItem(CHIAVE)) || []; } catch (e) { return []; } }
@@ -110,8 +130,10 @@
       if (!lista || !lista.length) return;
       var visti = {};
       lista.forEach(function (m) {
+        /* un prodotto senza prezzo (0 €) non si può vendere online: non si mostra. I formati a gusti possono partire da 0 */
+        if (!(+m.p > 0) && !m.md) return;
         var k = norm(m.n); visti[k] = true;
-        var dati = { n: m.n, p: m.p, i: m.i, a: m.a || [], md: m.md, pp: m.pp, gs: m.gs, k: m.k, fx: m.fx, ip: m.ip, ok: true };
+        var dati = { n: m.n, p: m.p, i: m.i, a: allergeni(m), md: m.md, pp: m.pp, gs: m.gs, k: m.k, fx: m.fx, ip: m.ip, ok: true };
         if (VOCI[k]) Object.assign(VOCI[k], dati);
         else VOCI[k] = Object.assign({ c: m.c, nuova: true }, dati);
       });
@@ -125,13 +147,14 @@
   /* ---------- Pagina menu: prezzi aggiornati, prodotti tolti, prodotti nuovi ---------- */
   var ALL = MENU.allergeni;
   var I_PIU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  function testoAllergeni(v) { return "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).join(", ") || "nessuno dei 14 principali"); }
   function liVoce(v) {
     var li = document.createElement("li"); li.className = "voce"; li.setAttribute("data-testo", norm(v.n + " " + (v.i || "")));
     li.innerHTML = '<div class="voce__info"><span class="voce__nome"></span><span class="voce__ingredienti"></span><span class="voce__allergeni"></span></div><span class="voce__prezzo"></span>' +
       '<button class="pulsante-aggiungi" type="button">' + I_PIU + '</button>';
     li.querySelector(".voce__nome").textContent = v.n;
     li.querySelector(".voce__ingredienti").textContent = v.i || "";
-    li.querySelector(".voce__allergeni").textContent = "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).join(", ") || "nessuno dei 14 principali");
+    li.querySelector(".voce__allergeni").textContent = testoAllergeni(v);
     var b = li.querySelector("button"); b.setAttribute("data-aggiungi", v.n); b.setAttribute("aria-label", "Aggiungi " + v.n + " al carrello"); collega(b);
     return li;
   }
@@ -147,6 +170,7 @@
       b.disabled = !v.ok; if (!v.ok) b.setAttribute("aria-label", v.n + " non disponibile");
       var pr = li.querySelector(".voce__prezzo"); if (pr) pr.textContent = v.ok ? (v.md === "parti" ? "da " : "") + F.euro(v.p) : "Non disponibile";
       var ing = li.querySelector(".voce__ingredienti"); if (ing && v.i != null) ing.textContent = v.i;
+      var al = li.querySelector(".voce__allergeni"); if (al && v.a) al.textContent = testoAllergeni(v);
       /* pulsante «Personalizza» per le pizze che si possono modificare */
       var pers = li.querySelector("[data-personalizza]");
       var puo = v.ok && (modificabile(v) || dieteOk(v).length) && v.md !== "parti";

@@ -24,10 +24,12 @@ window.PIZZA_LAMPO_MENU = {
       {"n": "Pistacchiosa", "p": 10, "i": "Mozzarella, crema di pistacchio, burrata, mortadella, granella di pistacchio", "a": [1, 7, 8]},
       {"n": "Speciale", "p": 9.5, "i": "Pomodoro, mozzarella, burrata, prosciutto crudo, pomodori secchi", "a": [1, 7]},
       {"n": "Lampo Estate", "p": 10, "i": "Mozzarella, verdure grigliate, stracciatella, basilico", "a": [1, 7]},
-      {"n": "Lampo del Bosco", "p": 10, "i": "Mozzarella, scamorza affumicata, prezzemolo, guanciale", "a": [1, 7]},
+      {"n": "Lampo del Bosco", "p": 10, "i": "Mozzarella, scamorza affumicata, prezzemolo, guanciale, porcini", "a": [1, 7]},
       {"n": "Lampo Rustica", "p": 10, "i": "Mozzarella, patate al forno, mortadella, stracciatella, rosmarino", "a": [1, 7]},
       {"n": "Il Sapore della Campagna", "p": 10, "i": "Mozzarella, fiori di zucca, salsiccia, scaglie di pecorino", "a": [1, 3, 7]},
-      {"n": "La Nostalgia", "p": 10, "i": "Mozzarella, fiori di zucca, prosciutto cotto, stracciatella, pepe nero", "a": [1, 3, 7]}
+      {"n": "La Nostalgia", "p": 10, "i": "Mozzarella, fiori di zucca, prosciutto cotto, stracciatella, pepe nero", "a": [1, 3, 7]},
+      {"n": "Halloween", "p": 10, "i": "fiordilatte, taleggio, zucca, salsiccia", "a": [1, 7]},
+      {"n": "Lampo Autunno", "p": 10, "i": "mozzarella, gorgonzola, noci, miele", "a": [1, 7, 8]}
     ]},
     { id: "base", nome: "Pizze base", voci: [
       {"n": "Pizza Olio", "p": 3.5, "i": "Olio extravergine d’oliva, sale", "a": [1]},
@@ -36,7 +38,7 @@ window.PIZZA_LAMPO_MENU = {
     ]},
     { id: "rosse", nome: "Pizze rosse", voci: [
       {"n": "Marinara", "p": 6, "i": "Pomodoro, origano, olio", "a": [1]},
-      {"n": "Pomodoro", "p": 4.5, "i": "Pomodoro", "a": [1]},
+      {"n": "Pomodoro", "p": 6, "i": "Pomodoro", "a": [1]},
       {"n": "Margherita", "p": 7, "i": "Pomodoro, fiordilatte", "a": [1, 7]},
       {"n": "Napoli", "p": 8, "i": "Pomodoro, fiordilatte, acciughe", "a": [1, 4, 7]},
       {"n": "Prosciutto", "p": 8, "i": "Pomodoro, fiordilatte, prosciutto crudo", "a": [1, 7]},
@@ -72,16 +74,17 @@ window.PIZZA_LAMPO_MENU = {
       {"n": "Vecchia Roma", "p": 9.5, "i": "Pomodoro, fiordilatte, tonno, carciofi, olive", "a": [1, 4, 7]},
       {"n": "Melanzane", "p": 8, "i": "Pomodoro, fiordilatte, melanzane", "a": [1, 7]},
       {"n": "Zucchine", "p": 8, "i": "Pomodoro, fiordilatte, zucchine", "a": [1, 7]},
-      {"n": "Bufala e Rucola", "p": 9, "i": "Pomodoro, mozzarella di bufala, rucola", "a": [1, 7]}
+      {"n": "Bufala e Rucola", "p": 9, "i": "Pomodoro, mozzarella di bufala, rucola", "a": [1, 7]},
+      {"n": "Diavola Gorgonzola", "p": 9, "i": "Pomodoro, fiordilatte, gorgonzola, salame piccante", "a": [1, 7]}
     ]},
     { id: "bianche", nome: "Pizze bianche", voci: [
-      {"n": "Mozzarella", "p": 5.5, "i": "Mozzarella", "a": [1, 7]},
+      {"n": "Mozzarella", "p": 7, "i": "Mozzarella", "a": [1, 7]},
       {"n": "Gran Biscotto", "p": 8, "i": "Fiordilatte, prosciutto cotto", "a": [1, 7]},
       {"n": "Vegetariana", "p": 9, "i": "Fiordilatte, zucchine, melanzane, pomodorini, mais, rucola", "a": [1, 7]},
       {"n": "Cacio e Pepe", "p": 9.5, "i": "Fiordilatte, guanciale, crema di pecorino, pepe", "a": [1, 7]},
       {"n": "Gamberetti e Zucchine", "p": 9.5, "i": "Fiordilatte, gamberetti, zucchine", "a": [1, 2, 7]},
       {"n": "Fiori di Zucca e Alici", "p": 9, "i": "Fiordilatte, fiori di zucca, alici", "a": [1, 3, 4, 7]},
-      {"n": "Delice", "p": 9.5, "i": "Fiordilatte, gamberetti, rucola, salsa rosa", "a": [1, 2, 7]},
+      {"n": "Delice", "p": 9.5, "i": "Fiordilatte, gamberetti, rucola, salsa rosa", "a": [1, 2, 3, 7]},
       {"n": "Mari e Monti", "p": 9.5, "i": "Fiordilatte, funghi, gamberetti", "a": [1, 2, 7]},
       {"n": "Norcina", "p": 10, "i": "Fiordilatte, salsiccia, porcini", "a": [1, 7]},
       {"n": "Calabrese", "p": 9.5, "i": "Fiordilatte, salame piccante, porcini, olive, rucola", "a": [1, 7]},
@@ -122,7 +125,8 @@ window.PIZZA_LAMPO_MENU = {
       {"n": "Calzone Farcito", "p": 8, "i": "Fiordilatte, prosciutto cotto", "a": [1, 7]},
       {"n": "Calzone Piccante", "p": 8, "i": "Fiordilatte, salame piccante", "a": [1, 7]},
       {"n": "Calzone Salsiccia e Formaggi", "p": 8, "i": "Fiordilatte, salsiccia, formaggi", "a": [1, 7]},
-      {"n": "Calzone Quattro Formaggi", "p": 8, "i": "Fiordilatte, stracchino, gorgonzola, parmigiano", "a": [1, 7]}
+      {"n": "Calzone Quattro Formaggi", "p": 8, "i": "Fiordilatte, stracchino, gorgonzola, parmigiano", "a": [1, 7]},
+      {"n": "Calzone mozzarella", "p": 7, "i": "fiordilatte", "a": [1, 7]}
     ]},
     { id: "focu", nome: "Sotto lu focu", voci: [
       {"n": "Cicoria e Salsiccia sotto lu focu", "p": 12, "i": "Cicoria, salsiccia", "a": [1]},
@@ -133,18 +137,18 @@ window.PIZZA_LAMPO_MENU = {
       {"n": "Pizza al metro", "p": 20, "i": "Base Margherita € 20,00. Ogni parte condita + € 2,50. Fino a 5 gusti", "a": [1], "md": "parti", "pp": 2.5, "gs": 5, "sh": "metro"}
     ]},
     { id: "dolci", nome: "Pizze dolci", voci: [
-      {"n": "Pizza Nutella", "p": 6, "i": "Nutella", "a": [1]},
-      {"n": "Pizza Kinder", "p": 10, "i": "Velo di Nutella, pezzetti di Kinder Bueno, granella di nocciola, zucchero a velo", "a": [1, 8]},
-      {"n": "Calzone Nutella", "p": 6, "i": "Nutella", "a": [1]}
+      {"n": "Pizza Nutella", "p": 6, "i": "Nutella", "a": [1, 6, 7, 8]},
+      {"n": "Pizza Kinder", "p": 10, "i": "Velo di Nutella, pezzetti di Kinder Bueno, granella di nocciola, zucchero a velo", "a": [1, 6, 7, 8]},
+      {"n": "Calzone Nutella", "p": 6, "i": "Nutella", "a": [1, 6, 7, 8]}
     ]},
     { id: "fritti", nome: "Fritti", voci: [
       {"n": "Supplì classico", "p": 1.5, "i": "1 pezzo · riso, sugo di pomodoro, mozzarella", "a": [1, 3, 7]},
       {"n": "Crocchette di patate", "p": 5, "i": "8 pezzi · patate, formaggio, panatura", "a": [1, 3, 7]},
       {"n": "Olive ascolane", "p": 5, "i": "10 pezzi · olive ripiene di carne, panatura", "a": [1, 3, 7]},
       {"n": "Mozzarelline fritte", "p": 5, "i": "10 pezzi · mozzarella, panatura", "a": [1, 3, 7]},
-      {"n": "Patatine fritte piccole", "p": 3.5, "i": "Patate"},
-      {"n": "Patatine fritte grandi", "p": 5, "i": "Patate"},
-      {"n": "Patatine fritte e wurstel", "p": 6, "i": "Patate, wurstel"},
+      {"n": "Patatine fritte piccole", "p": 3.5, "i": "Patate", "a": []},
+      {"n": "Patatine fritte grandi", "p": 5, "i": "Patate", "a": []},
+      {"n": "Patatine fritte e wurstel", "p": 6, "i": "Patate, wurstel", "a": []},
       {"n": "Fiori di zucca", "p": 5.5, "i": "4 pezzi · fiori di zucca, mozzarella, alici", "a": [1, 3, 4, 7]},
       {"n": "Verdure pastellate", "p": 5, "i": "Verdure miste in pastella", "a": [1]},
       {"n": "Jalapeños", "p": 5, "i": "8 pezzi · peperoncini ripieni, panatura", "a": [1]},
@@ -156,17 +160,17 @@ window.PIZZA_LAMPO_MENU = {
       {"n": "Fritto misto", "p": 8.5, "i": "Fritti misti", "a": [1]}
     ]},
     { id: "bevande", nome: "Bevande", voci: [
-      {"n": "Acqua naturale 50 cl", "p": 1, "i": "Bottiglia"},
-      {"n": "Acqua frizzante 50 cl", "p": 1, "i": "Bottiglia"},
-      {"n": "Acqua naturale 1,5 L", "p": 2, "i": "Bottiglia"},
-      {"n": "Acqua frizzante 1,5 L", "p": 2, "i": "Bottiglia"},
-      {"n": "Coca-Cola lattina 33 cl", "p": 2, "i": "Lattina"},
-      {"n": "Fanta lattina 33 cl", "p": 2, "i": "Lattina"},
-      {"n": "Sprite lattina 33 cl", "p": 2, "i": "Lattina"},
-      {"n": "Coca-Cola bottiglia", "p": 4, "i": "Bottiglia"},
-      {"n": "Coca-Cola Zero bottiglia", "p": 4, "i": "Bottiglia"},
-      {"n": "Fanta bottiglia", "p": 4, "i": "Bottiglia"},
-      {"n": "Sprite bottiglia", "p": 4, "i": "Bottiglia"},
+      {"n": "Acqua naturale 50 cl", "p": 1, "i": "Bottiglia", "a": []},
+      {"n": "Acqua frizzante 50 cl", "p": 1, "i": "Bottiglia", "a": []},
+      {"n": "Acqua naturale 1,5 L", "p": 2, "i": "Bottiglia", "a": []},
+      {"n": "Acqua frizzante 1,5 L", "p": 2, "i": "Bottiglia", "a": []},
+      {"n": "Coca-Cola lattina 33 cl", "p": 2, "i": "Lattina", "a": []},
+      {"n": "Fanta lattina 33 cl", "p": 2, "i": "Lattina", "a": []},
+      {"n": "Sprite lattina 33 cl", "p": 2, "i": "Lattina", "a": []},
+      {"n": "Coca-Cola bottiglia", "p": 4, "i": "Bottiglia", "a": []},
+      {"n": "Coca-Cola Zero bottiglia", "p": 4, "i": "Bottiglia", "a": []},
+      {"n": "Fanta bottiglia", "p": 4, "i": "Bottiglia", "a": []},
+      {"n": "Sprite bottiglia", "p": 4, "i": "Bottiglia", "a": []},
       {"n": "Peroni 33 cl", "p": 2.5, "i": "Birra", "a": [1]},
       {"n": "Ceres 33 cl", "p": 3, "i": "Birra", "a": [1]},
       {"n": "Beck’s 33 cl", "p": 2.5, "i": "Birra", "a": [1]},

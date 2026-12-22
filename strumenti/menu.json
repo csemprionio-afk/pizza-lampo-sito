@@ -125,7 +125,7 @@
     {
      "n": "Lampo del Bosco",
      "p": 10,
-     "i": "Mozzarella, scamorza affumicata, prezzemolo, guanciale",
+     "i": "Mozzarella, scamorza affumicata, prezzemolo, guanciale, porcini",
      "a": [
       1,
       7
@@ -158,6 +158,25 @@
       1,
       3,
       7
+     ]
+    },
+    {
+     "n": "Halloween",
+     "p": 10,
+     "i": "fiordilatte, taleggio, zucca, salsiccia",
+     "a": [
+      1,
+      7
+     ]
+    },
+    {
+     "n": "Lampo Autunno",
+     "p": 10,
+     "i": "mozzarella, gorgonzola, noci, miele",
+     "a": [
+      1,
+      7,
+      8
      ]
     }
    ]
@@ -206,7 +225,7 @@
     },
     {
      "n": "Pomodoro",
-     "p": 4.5,
+     "p": 6,
      "i": "Pomodoro",
      "a": [
       1
@@ -542,6 +561,15 @@
       1,
       7
      ]
+    },
+    {
+     "n": "Diavola Gorgonzola",
+     "p": 9,
+     "i": "Pomodoro, fiordilatte, gorgonzola, salame piccante",
+     "a": [
+      1,
+      7
+     ]
     }
    ]
   },
@@ -551,7 +579,7 @@
    "voci": [
     {
      "n": "Mozzarella",
-     "p": 5.5,
+     "p": 7,
      "i": "Mozzarella",
      "a": [
       1,
@@ -613,6 +641,7 @@
      "a": [
       1,
       2,
+      3,
       7
      ]
     },
@@ -965,6 +994,15 @@
       1,
       7
      ]
+    },
+    {
+     "n": "Calzone mozzarella",
+     "p": 7,
+     "i": "fiordilatte",
+     "a": [
+      1,
+      7
+     ]
     }
    ]
   },
@@ -1029,7 +1067,10 @@
      "p": 6,
      "i": "Nutella",
      "a": [
-      1
+      1,
+      6,
+      7,
+      8
      ]
     },
     {
@@ -1038,6 +1079,8 @@
      "i": "Velo di Nutella, pezzetti di Kinder Bueno, granella di nocciola, zucchero a velo",
      "a": [
       1,
+      6,
+      7,
       8
      ]
     },
@@ -1046,7 +1089,10 @@
      "p": 6,
      "i": "Nutella",
      "a": [
-      1
+      1,
+      6,
+      7,
+      8
      ]
     }
    ]
