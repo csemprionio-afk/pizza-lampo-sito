@@ -257,7 +257,7 @@
   /* se i fotogrammi sono lenti si abbassa la definizione, un gradino alla volta: prima la fluidità */
   var lenti = 0, contati = 0;
   function misura(ms) {
-    if (ms > 200) return;                       // scheda in secondo piano
+    if (ms > 70 || document.hidden) return;     // scheda nascosta o rallentata dal browser: non è colpa della scena
     contati++; if (ms > 26) lenti++;
     if (contati < 60) return;
     if (lenti > 30 && DPR > 1.25) { DPR = Math.max(1.25, DPR - .4); ridimensiona(); }
@@ -314,7 +314,8 @@
       var a = Math.min(1, (2400 - dzz) / 900) * Math.min(1, (dzz - 40) / 160) * penombra(sx, sy);
       // mai sgranati: chi si avvicina oltre la propria definizione svanisce
       var grana = d * DPR / (ob.img.naturalWidth || ob.img.width);
-      if (grana > 1.05) a *= Math.max(0, 1 - (grana - 1.05) / .45);
+      var soglia = ob === protagonista ? 1.35 : 1.05;
+      if (grana > soglia) a *= Math.max(0, 1 - (grana - soglia) / .45);
       // gli ingredienti disegnati restano di contorno: da vicino lasciano la scena agli spicchi veri
       if (!ob.img.__vero) { var g = d / (Math.min(W, H) * .22); if (g > 1) a *= Math.max(0, 1 - (g - 1) / .5); }
       if (a < .01) continue;
@@ -369,5 +370,5 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraZona);
   if (pocoMoto) window.addEventListener("scroll", richiedi, { passive: true });
 
-  window.PIZZA_LAMPO_SCENA = { oggetti: oggetti }; // utile per i test
+  window.PIZZA_LAMPO_SCENA = { oggetti: oggetti, disegna: disegna }; // utile per i test
 })();

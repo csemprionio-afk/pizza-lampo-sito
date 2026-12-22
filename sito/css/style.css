@@ -1459,7 +1459,7 @@ details summary { cursor: pointer; font-weight: 800; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .volo__passo.attivo .t3d { animation: dondola 7s ease-in-out infinite alternate; }
-  .volo__passo.attivo .t3d__fronte > span, .volo__parola.attivo .t3d__fronte { animation: lampo-scritta 6s 1s ease-in-out infinite; }
+  .volo__passo.attivo .t3d__fronte > span, .volo__parola.attivo .t3d__fronte { animation: lampo-scritta 6s 1s ease-in-out 3; }
 }
 @keyframes dondola { from { rotate: y -5deg; } to { rotate: y 4deg; } }
 @keyframes lampo-scritta { 0% { background-position: 130% 0, 0 0; } 22%, 100% { background-position: -60% 0, 0 0; } }
