@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20">
+  <link rel="stylesheet" href="css/style.css?v=21">
   <meta name="robots" content="noindex">
 </head>
 <body class="pagina-modulo">
@@ -93,11 +93,15 @@
     <form class="riquadro modulo" data-modulo="completa" data-vista-completa hidden novalidate>
       <p class="occhiello">Passo 2 di 2</p>
       <h2>Ultimo passo</h2>
-      <p class="piccolo">Account: <strong data-email-google></strong></p>
       <div class="campo"><label for="c-nome">Nome e cognome</label><input id="c-nome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required maxlength="60"></div>
-      <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Lo vede solo la pizzeria, per avvisarti se c'è un problema con l'ordine.</small></div>
+      <div class="campo"><label for="c-email">Email</label><input id="c-email" type="email" data-email-google readonly aria-describedby="c-email-nota"><small id="c-email-nota">È quella del tuo account Google.</small></div>
+      <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Serve per l'ordine: ti chiamiamo se c'è un problema.</small></div>
       <div class="campo campo--consenso"><input id="c-privacy" name="privacy" type="checkbox" required><label for="c-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</label></div>
-      <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Facoltativo: voglio ricevere offerte e novità di Pizza Lampo via email. Puoi toglierlo quando vuoi.</label></div>
+      <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
+        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
+        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi da «Il mio account». Dai 14 anni in su.</p>
+      </fieldset>
       <button class="pulsante pulsante--rosso pulsante--largo" type="submit">Salva e continua <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="modulo__esito" role="alert"></p>
     </form>
@@ -117,9 +121,13 @@
         <h3>I miei dati</h3>
         <form class="riquadro modulo" data-modulo="profilo" novalidate>
           <div class="campo"><label for="p-nome">Nome e cognome</label><input id="p-nome" name="nome" type="text" required maxlength="60"></div>
-          <div class="campo"><label for="p-tel">Telefono</label><input id="p-tel" name="telefono" type="tel" required maxlength="20"></div>
-          <div class="campo"><label>Email</label><input type="email" data-u-email-campo disabled></div>
-          <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Voglio ricevere offerte e novità via email.</label></div>
+          <div class="campo"><label for="p-email">Email</label><input id="p-email" type="email" data-u-email-campo readonly aria-describedby="p-email-nota"><small id="p-email-nota">È quella del tuo account Google.</small></div>
+          <div class="campo"><label for="p-tel">Telefono</label><input id="p-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"></div>
+          <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
+        <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Sì, via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="p-mkt-tel" name="marketingTel" type="checkbox"><label for="p-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
+        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi: togli la spunta e salva. Dai 14 anni in su.</p>
+      </fieldset>
           <button class="pulsante pulsante--rosso" type="submit">Salva</button>
           <p class="modulo__esito" role="status"></p>
         </form>
@@ -182,13 +190,13 @@
   <a class="pulsante pulsante--rosso" href="menu.html">Ordina online</a>
 </div>
 
-<script src="js/dati.js?v=20" defer></script>
-<script src="js/main.js?v=20" defer></script>
-<script src="js/menu-dati.js?v=20" defer></script>
-<script src="js/firebase-config.js?v=20" defer></script>
-<script src="js/forno.js?v=20" defer></script>
-<script src="js/servizio.js?v=20" defer></script>
-<script src="js/carrello.js?v=20" defer></script>
-<script src="js/account.js?v=20" defer></script>
+<script src="js/dati.js?v=21" defer></script>
+<script src="js/main.js?v=21" defer></script>
+<script src="js/menu-dati.js?v=21" defer></script>
+<script src="js/firebase-config.js?v=21" defer></script>
+<script src="js/forno.js?v=21" defer></script>
+<script src="js/servizio.js?v=21" defer></script>
+<script src="js/carrello.js?v=21" defer></script>
+<script src="js/account.js?v=21" defer></script>
 </body>
 </html>

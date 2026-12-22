@@ -15,19 +15,19 @@ condizioni = testa("Condizioni di vendita – Pizza Lampo Terni", "Condizioni pe
       <li><strong>Confermato</strong>: ricevi il numero di ritiro (es. T12). Da quel momento l'ordine è accettato.</li>
       <li><strong>Non confermato</strong>: per esempio se il forno è pieno a quell'ora o un prodotto non è più disponibile. Ti proponiamo un altro orario; nessun obbligo per te.</li>
     </ul>
-    <p>Per ordinare serve un account (accesso con Google) e un numero di telefono, che usiamo solo per avvisarti se c'è un problema con l'ordine.</p>
+    <p>Per ordinare serve un account (accesso con Google) e un numero di telefono, che usiamo per avvisarti se c'è un problema con l'ordine. Offerte e novità te le mandiamo solo se lo scegli tu: non serve per ordinare.</p>
 
     <h2>3. Prezzi e pagamento</h2>
-    <p>I prezzi sono in euro e comprendono l'IVA. Il totale mostrato prima dell'invio è calcolato con i prezzi del menu della pizzeria; quello valido è il totale indicato nella conferma. Ingredienti aggiunti o raddoppiati costano quanto indicato accanto a ciascuno; togliendo un ingrediente il prezzo può scendere, ma mai sotto la metà del prezzo della pizza. Si paga <strong>al ritiro, in pizzeria</strong>: sul sito non chiediamo né conserviamo dati di pagamento.</p>
+    <p>I prezzi sono in euro e comprendono l'IVA. Il totale mostrato prima dell'invio è calcolato con i prezzi del menu della pizzeria; quello valido è il totale indicato nella conferma. Ingredienti aggiunti o raddoppiati costano quanto indicato accanto a ciascuno; togliendo un ingrediente il prezzo può scendere, ma mai sotto la metà del prezzo della pizza (senza pomodoro il prezzo resta uguale). Si paga <strong>al ritiro, in pizzeria</strong>: sul sito non chiediamo né conserviamo dati di pagamento.</p>
 
     <h2>4. Ritiro</h2>
     <p>Il ritiro è in pizzeria, in {VIA}, all'orario confermato. Gli orari disponibili dipendono dal carico del forno e sono aggiornati in tempo reale. Se tardi, la pizza ti aspetta, ma potrebbe non essere più appena sfornata.</p>
 
     <h2>5. Annullare o cambiare un ordine</h2>
-    <p>Per annullare o cambiare un ordine chiamaci al <a href="tel:{TEL_LINK}">{TEL}</a> il prima possibile, e comunque prima che la pizza entri in forno.</p>
+    <p>Puoi annullare dal sito, dalla pagina dell'ordine o da «Il mio account», finché la pizza non è in preparazione. Per cambiare qualcosa chiamaci al <a href="tel:{TEL_LINK}">{TEL}</a> il prima possibile.</p>
 
     <h2>6. Diritto di recesso</h2>
-    <p>Pizze e altri alimenti preparati al momento sono beni che si deteriorano rapidamente e, se modificati su tua richiesta, personalizzati: per questo, come previsto dall'art. 59, comma 1, lettere c) e d) del Codice del consumo (D.Lgs. 206/2005), per gli ordini online di cibo non si applica il diritto di recesso di 14 giorni. Resta sempre possibile annullare chiamandoci prima della preparazione (punto 5).</p>
+    <p>Pizze e altri alimenti preparati al momento sono beni che si deteriorano rapidamente e, se modificati su tua richiesta, personalizzati: per questo, come previsto dall'art. 59, comma 1, lettere c) e d) del Codice del consumo (D.Lgs. 206/2005), per gli ordini online di cibo non si applica il diritto di recesso di 14 giorni. Resta sempre possibile annullare prima della preparazione (punto 5).</p>
 
     <h2>7. Allergeni</h2>
     <p>Per ogni prodotto il menu indica gli allergeni (Reg. UE 1169/2011). Gli ingredienti aggiunti possono portarne altri. Nella nostra cucina si lavorano farina di grano, latte e altri allergeni: non possiamo escludere tracce. In caso di allergie o intolleranze scrivilo nelle note e, prima di ordinare, chiedi al personale: <a href="tel:{TEL_LINK}">{TEL}</a>.</p>

@@ -41,7 +41,7 @@
     var K = "pl_prova_v2", MENU = window.PIZZA_LAMPO_MENU, FORNO = MENU.forno;
     function db() { var d; try { d = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { d = {}; } d.clienti = d.clienti || {}; d.ordini = d.ordini || {}; d.n = d.n || 0; return d; }
     function salva(d) { try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} }
-    function profilo(d) { var u = d.clienti[d.sessione]; return u ? { uid: d.sessione, email: u.email, nome: u.nome, telefono: u.tel || "", marketing: !!u.marketing, completo: !!(u.nome && u.tel && u.privacyAt), foto: "" } : null; }
+    function profilo(d) { var u = d.clienti[d.sessione]; return u ? { uid: d.sessione, email: u.email, nome: u.nome, telefono: u.tel || "", marketing: !!u.marketing, marketingTel: !!u.mktTel, completo: !!(u.nome && u.tel && u.privacyAt), foto: "" } : null; }
     function categoria(n) { var r = ""; MENU.categorie.forEach(function (c) { c.voci.forEach(function (v) { if (v.n === n) r = c.id; }); }); return r; }
 
     /* la cassa finta pubblica orari ogni 15 minuti, 18:45–22:30, 10 pizze per fascia (12 meno il margine) */
@@ -99,7 +99,7 @@
       esci: function () { var d = db(); delete d.sessione; salva(d); avvisa(null); return Promise.resolve(); },
       salvaProfilo: function (x) {
         var d = db(), u = d.clienti[d.sessione]; if (!u) return Promise.reject("permission-denied");
-        u.nome = x.nome.trim(); u.tel = x.telefono.trim(); u.marketing = !!x.marketing; u.privacyAt = u.privacyAt || Date.now();
+        u.nome = x.nome.trim(); u.tel = x.telefono.trim(); Object.assign(u, consensi(u, x)); u.privacyAt = u.privacyAt || Date.now();
         salva(d); avvisa(profilo(d)); return ritardo(true);
       },
       disponibilita: function (cb) { var f = function () { cb(pub()); }; f(); var t = setInterval(f, 3000); return function () { clearInterval(t); }; },
@@ -130,6 +130,15 @@
     };
   }
 
+  /* consensi alle offerte: uno per canale, mai obbligatori. Si salva anche quando sono stati dati o tolti e per quale testo (prova del consenso, art. 7 GDPR) */
+  var TESTO_CONSENSI = "2026-12";
+  function consensi(prima, x) {
+    var c = { marketing: !!x.marketing, mktTel: !!x.marketingTel };
+    if (c.marketing !== !!prima.marketing) { c.mktAt = Date.now(); c.mktV = TESTO_CONSENSI; }
+    if (c.mktTel !== !!prima.mktTel) { c.mktTelAt = Date.now(); c.mktV = TESTO_CONSENSI; }
+    return c;
+  }
+
   /* ============ MOTORE FIREBASE ============ */
   function motoreFirebase() {
     var base = "/js/fb/";   /* SDK ospitato sul sito: nessun collegamento a gstatic.com */
@@ -138,8 +147,8 @@
       if (!user) return Promise.resolve(null);
       return S.getDoc(S.doc(fs, "clienti", user.uid)).then(function (s) {
         var p = s.exists() ? s.data() : {};
-        return { uid: user.uid, email: user.email, nome: p.nome || user.displayName || "", telefono: p.tel || "", marketing: !!p.marketing, completo: !!(s.exists() && p.nome && p.tel), foto: user.photoURL || "" };
-      }).catch(function () { return { uid: user.uid, email: user.email, nome: user.displayName || "", telefono: "", marketing: false, completo: false }; });
+        return { uid: user.uid, email: user.email, nome: p.nome || user.displayName || "", telefono: p.tel || "", marketing: !!p.marketing, marketingTel: !!p.mktTel, completo: !!(s.exists() && p.nome && p.tel), foto: user.photoURL || "" };
+      }).catch(function () { return { uid: user.uid, email: user.email, nome: user.displayName || "", telefono: "", marketing: false, marketingTel: false, completo: false }; });
     }
     M.avvia = function () {
       return Promise.all(["app", "auth", "firestore"].map(function (n) { return import(base + "firebase-" + n + ".js"); })).then(function (m) {
@@ -173,7 +182,8 @@
       var u = auth.currentUser; if (!u) return Promise.reject("permission-denied");
       var ref = S.doc(fs, "clienti", u.uid);
       return S.getDoc(ref).then(function (s) {
-        var dati = { nome: x.nome.trim().slice(0, 60), tel: x.telefono.trim().slice(0, 20), email: u.email || "", marketing: !!x.marketing };
+        var dati = { nome: x.nome.trim().slice(0, 60), tel: x.telefono.trim().slice(0, 20), email: u.email || "" };
+        Object.assign(dati, consensi(s.exists() ? s.data() : {}, x));
         if (!s.exists()) { dati.privacyAt = Date.now(); dati.creato = Date.now(); return S.setDoc(ref, dati); }
         return S.updateDoc(ref, dati);
       }).then(function () { return profilo(u); }).then(function (p) { avvisa(p); return true; });

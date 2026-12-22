@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function staff() {
+      return request.auth != null && (
+        request.auth.token.email == 'danaproietti3@gmail.com'
+        || (request.auth.token.email == 'csemprionio@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+    function cliente() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'google.com';
+    }
+    function mio(uid) { return cliente() && request.auth.uid == uid; }
+    // telefono: solo numeri, spazi e + ( ) . / -
+    function telOk(t) { return t is string && t.matches('[+0-9 ()./-]{6,20}'); }
+
+    match /pub/sito {
+      allow read: if true;
+      allow write: if staff();
+    }
+
+    match /clienti/{uid} {
+      allow read: if staff() || mio(uid);
+      allow create, update: if mio(uid)
+        && request.resource.data.keys().hasOnly(['nome', 'tel', 'email', 'marketing', 'privacyAt', 'creato', 'mktTel', 'mktAt', 'mktTelAt', 'mktV'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 60
+        && telOk(request.resource.data.tel)
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.marketing is bool
+        && request.resource.data.get('mktTel', false) is bool
+        && request.resource.data.get('mktAt', 0) is number
+        && request.resource.data.get('mktTelAt', 0) is number
+        && request.resource.data.get('mktV', '') is string && request.resource.data.get('mktV', '').size() <= 20;
+      allow delete: if staff() || mio(uid);
+    }
+
+    match /webOrders/{id} {
+      allow read: if staff() || (cliente() && resource.data.uid == request.auth.uid);
+      allow create: if cliente()
+        && exists(/databases/$(database)/documents/clienti/$(request.auth.uid))
+        && request.resource.data.keys().hasOnly(['uid', 'nome', 'tel', 'email', 'righe', 'due', 'note', 'totaleStimato', 'stato', 'at', 'scade'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.stato == 'nuovo'
+        && request.resource.data.righe is list
+        && request.resource.data.righe.size() > 0 && request.resource.data.righe.size() <= 40
+        && request.resource.data.due is number
+        && request.resource.data.due > request.time.toMillis() + 10 * 60 * 1000
+        && request.resource.data.due < request.time.toMillis() + 2 * 24 * 60 * 60 * 1000
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.nome is string && request.resource.data.nome.size() <= 60
+        && request.resource.data.totaleStimato is number
+        && telOk(request.resource.data.tel);
+      // il cliente può solo chiedere di annullare (campo «annulla»): decide la cassa
+      allow update: if staff() || (cliente() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['annulla'])
+        && request.resource.data.annulla is number
+        && resource.data.stato in ['nuovo', 'accettato']);
+      allow delete: if staff() || (cliente() && resource.data.uid == request.auth.uid
+        && (resource.data.stato in ['ritirato', 'annullato', 'rifiutato']
+            || resource.data.due < request.time.toMillis() - 3 * 60 * 60 * 1000));
+    }
+
+    match /sitoFoto/{id} {
+      allow read: if true;
+      allow create, update: if staff()
+        && request.resource.data.keys().hasOnly(['img', 'th', 'w', 'h', 'cap', 'ord', 'at'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 900000
+        && request.resource.data.th is string && request.resource.data.th.size() < 120000
+        && request.resource.data.cap is string && request.resource.data.cap.size() <= 80;
+      allow delete: if staff();
+    }
+
+    // foto delle pizze della cassa: il sito le può solo leggere (scrive solo la cassa, regola qui sotto)
+    match /media/{id} {
+      allow read: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if staff();
+    }
+  }
+}

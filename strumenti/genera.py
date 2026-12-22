@@ -11,7 +11,7 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Pizza+Lampo+Via+Mentana+
 MAPS_EMBED = "https://www.google.com/maps?q=Pizza+Lampo+Via+Mentana+32%2FA+Terni&output=embed"
 RECENSIONI = "https://share.google/dyxHJTzcALgBbcPX9"
 PIVA, EMAIL = "01735880559", "eaglecompanysrls1@gmail.com"
-VER = "20"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
+VER = "21"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
 
 # ---------- icone ----------
 I_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
@@ -519,7 +519,9 @@ privacy = testa("Informativa privacy – Pizza Lampo Terni", "Informativa sul tr
 
     <h2>Account e ordini online</h2>
     <p>Solo se scegli di ordinare online accedi con il tuo account Google. Da Google riceviamo nome, email e foto del profilo (non la password); il numero di telefono lo inserisci tu. Usiamo questi dati e il contenuto degli ordini (prodotti, modifiche agli ingredienti, orario di ritiro, note) per preparare l'ordine, che arriva alla cassa della pizzeria con il tuo nome e telefono, per avvisarti se c'è un problema e per mostrarti lo storico. Base giuridica: esecuzione del contratto e di misure richieste da te (art. 6.1.b GDPR).</p>
-    <p>Le offerte via email le inviamo solo se hai spuntato la casella facoltativa (consenso, art. 6.1.a), che puoi togliere quando vuoi dall'area cliente.</p>
+    <h2>Offerte e novità</h2>
+    <p>Ti mandiamo offerte e novità della pizzeria <strong>solo se lo scegli tu</strong>, con una casella per ogni canale: email, oppure telefono (SMS o WhatsApp). Base giuridica: il tuo consenso (art. 6.1.a GDPR e art. 130 del Codice privacy). È facoltativo: senza, ordini lo stesso e allo stesso prezzo. Salviamo la data della tua scelta per poterla dimostrare.</p>
+    <p>Puoi togliere il consenso quando vuoi, anche per un solo canale, da «Il mio account», scrivendoci o rispondendo a un nostro messaggio: da quel momento non ti scriviamo più. I messaggi già ricevuti restano leciti. Se usiamo WhatsApp, il messaggio passa da WhatsApp Ireland Ltd. Il consenso alle offerte può darlo chi ha almeno 14 anni.</p>
     <p>Account e ordini sono gestiti con Google Firebase (Google Ireland Ltd), responsabile del trattamento ai sensi dell'art. 28 GDPR; il database si trova nell'Unione europea. Eventuali trasferimenti verso gli Stati Uniti sono coperti dal Data Privacy Framework UE-USA e dalle clausole contrattuali standard. Le pagine «Ordina» e «Il mio account» si collegano a Firebase solo quando le apri per ordinare o accedere.</p>
     <p>Le note su allergie o intolleranze che scrivi in un ordine servono solo a preparare quell'ordine: scrivi solo ciò che è necessario.</p>
 
@@ -529,7 +531,8 @@ privacy = testa("Informativa privacy – Pizza Lampo Terni", "Informativa sul tr
     <h2>Per quanto tempo</h2>
     <ul>
       <li>Profilo cliente: finché tieni l'account. Lo puoi eliminare da solo in qualsiasi momento.</li>
-      <li>Richieste d'ordine dal sito: 24 mesi, poi vengono cancellate automaticamente.</li>
+      <li>Richieste d'ordine dal sito: 24 mesi, poi le cancelliamo.</li>
+      <li>Consensi alle offerte: finché non li togli o non elimini l'account.</li>
       <li>Messaggi: il tempo necessario a rispondere e comunque non oltre 12 mesi.</li>
       <li>Dati tecnici di navigazione: per il tempo previsto da Cloudflare per sicurezza e funzionamento.</li>
     </ul>
@@ -538,7 +541,7 @@ privacy = testa("Informativa privacy – Pizza Lampo Terni", "Informativa sul tr
     <p>Solo il personale della pizzeria e i fornitori tecnici indicati sopra (Cloudflare per il sito, Google Firebase per account e ordini). Non vendiamo né cediamo i dati a terzi.</p>
 
     <h2>I tuoi diritti</h2>
-    <p>Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, opporti al trattamento basato sul legittimo interesse e riceverli in un formato leggibile (artt. 15–22 GDPR). Dall'area cliente puoi scaricare tutti i tuoi dati ed eliminare l'account da solo. Per tutto il resto scrivi a <a href="mailto:{EMAIL}">{EMAIL}</a>. Hai anche il diritto di presentare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>
+    <p>Puoi chiedere di accedere ai tuoi dati, correggerli, cancellarli, limitarne l'uso, opporti al trattamento basato sul legittimo interesse, opporti in ogni momento all'invio di offerte e riceverli in un formato leggibile (artt. 15–22 GDPR). Dall'area cliente puoi scaricare tutti i tuoi dati ed eliminare l'account da solo. Per tutto il resto scrivi a <a href="mailto:{EMAIL}">{EMAIL}</a>. Hai anche il diritto di presentare reclamo al Garante per la protezione dei dati personali (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">garanteprivacy.it</a>).</p>
   </div></section>
 </main>
 """ + PIEDE

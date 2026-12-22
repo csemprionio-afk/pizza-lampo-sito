@@ -25,6 +25,8 @@
   /* ingredienti di una pizza, come li divide la cassa */
   function ingredienti(v) { return String((v && v.i) || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean); }
   function prezzoIng(v, nome) { var i = ingredienti(v).indexOf(nome); return v.ip && i >= 0 ? +v.ip[i] || 0 : 1; }
+  /* come la cassa (v102): togliere il pomodoro non abbassa il prezzo */
+  function scontoTolto(v, nome) { return /^(pomodoro|salsa di pomodoro|passata di pomodoro)$/.test(String(nome).trim().toLowerCase()) ? 0 : Math.max(0, prezzoIng(v, nome)); }
   function extra(n) { return EXTRA.filter(function (e) { return e.n === n; })[0]; }
   function dieta(k) { return DIETE.filter(function (d) { return d.k === k; })[0]; }
   function modificabile(v) { return !!(v && vivo && v.k === "pizza" && !v.fx); }
@@ -40,7 +42,7 @@
     var diete = somma((r.k || []).map(function (k) { var d = dieta(k); return d ? d.p : 0; }));
     if (v.md === "parti") return tondo(v.p + (r.gusti || []).filter(function (x) { return x !== "Margherita"; }).length * (v.pp || 0) + diete);
     if (v.k !== "pizza") return tondo(v.p + diete);
-    var meno = MENO ? Math.min(somma((r.t || []).map(function (x) { return prezzoIng(v, x); })), v.p / 2) : 0;
+    var meno = MENO ? Math.min(somma((r.t || []).map(function (x) { return scontoTolto(v, x); })), v.p / 2) : 0;
     return tondo(v.p - tondo(meno) + somma((r.d || []).map(function (x) { return prezzoIng(v, x); })) + somma((r.e || []).map(function (n) { var e = extra(n); return e ? e.p : 0; })) + diete);
   }
   function lista(x) { return Array.isArray(x) && x.length ? x.slice() : undefined; }

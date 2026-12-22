@@ -32,7 +32,7 @@
     if (!/^[+0-9 ]{6,20}$/.test(comp.telefono.value.trim())) return esito(es, "Scrivi un numero di telefono valido.");
     if (!comp.privacy.checked) return esito(es, "Per ordinare serve aver letto l'informativa privacy.");
     comp.querySelector("button[type=submit]").disabled = true;
-    PL.salvaProfilo({ nome: comp.nome.value, telefono: comp.telefono.value, marketing: comp.marketing.checked })
+    PL.salvaProfilo({ nome: comp.nome.value, telefono: comp.telefono.value, marketing: comp.marketing.checked, marketingTel: comp.marketingTel.checked })
       .then(function () { if (vai === "ordina") location.href = "ordina.html"; })
       .catch(function (x) { esito(es, PL.errore(x)); }).finally(function () { comp.querySelector("button[type=submit]").disabled = false; });
   });
@@ -46,7 +46,7 @@
         var d = new Date(o.due);
         return '<article class="ordine-scheda"><div class="ordine-scheda__testa"><strong>' + d.toLocaleDateString("it-IT", { day: "numeric", month: "short" }) + " · " + F.ora(o.due) + (o.num ? " · " + esc(o.num) : "") +
           '</strong><span class="etichetta-stato stato-' + esc(o.stato) + '">' + (STATI[o.stato] || esc(o.stato)) + "</span></div>" +
-          "<ul>" + (o.righe || []).map(function (r) { return "<li>" + r.q + "× " + esc(r.n) + (function () { var m = (r.gusti || []).concat(C.modifiche ? C.modifiche(r) : []); return m.length ? " <small>(" + esc(m.join(", ")) + ")</small>" : ""; })() + "</li>"; }).join("") + "</ul>" +
+          "<ul>" + (o.righe || []).map(function (r) { return "<li>" + (+r.q || 0) + "× " + esc(r.n) + (function () { var m = (r.gusti || []).concat(C.modifiche ? C.modifiche(r) : []); return m.length ? " <small>(" + esc(m.join(", ")) + ")</small>" : ""; })() + "</li>"; }).join("") + "</ul>" +
           '<div class="ordine-scheda__piede"><span>' + F.euro(o.totale || o.totaleStimato || 0) + '</span><span class="azioni">' + ((o.stato === "nuovo" || o.stato === "accettato") && !o.annulla ? '<button class="link link--rosso" type="button" data-annulla="' + esc(o.id) + '">Annulla</button>' : '') + '<button class="pulsante pulsante--contorno" type="button" data-ripeti="' + i + '">Ripeti ordine</button></span></div>' + (o.annullaNo ? '<p class="piccolo">' + esc(o.annullaNo) + '</p>' : o.annulla && o.stato !== "annullato" ? '<p class="piccolo">Richiesta di annullamento inviata…</p>' : "") + '</article>';
       }).join("");
       box.querySelectorAll("[data-annulla]").forEach(function (b) { b.addEventListener("click", function () {
@@ -63,7 +63,7 @@
   prof.addEventListener("submit", function (ev) {
     ev.preventDefault(); var es = prof.querySelector(".modulo__esito");
     if (!prof.nome.value.trim() || !/^[+0-9 ]{6,20}$/.test(prof.telefono.value.trim())) return esito(es, "Servono nome e un telefono valido.");
-    PL.salvaProfilo({ nome: prof.nome.value, telefono: prof.telefono.value, marketing: prof.marketing.checked })
+    PL.salvaProfilo({ nome: prof.nome.value, telefono: prof.telefono.value, marketing: prof.marketing.checked, marketingTel: prof.marketingTel.checked })
       .then(function () { esito(es, "Dati salvati.", true); }).catch(function (x) { esito(es, PL.errore(x)); });
   });
   $("[data-esci]").addEventListener("click", function () { PL.esci(); });
@@ -93,10 +93,10 @@
       $("[data-vista-utente]").hidden = !(u && u.completo);
       document.querySelectorAll("[data-link-account]").forEach(function (a) { a.classList.toggle("collegato", !!u); });
       if (!u) return;
-      if (!u.completo) { comp.nome.value = u.nome || ""; comp.querySelector("[data-email-google]").textContent = u.email; return; }
+      if (!u.completo) { comp.nome.value = u.nome || ""; comp.querySelector("[data-email-google]").value = u.email || ""; return; }
       if (vai === "ordina") { location.href = "ordina.html"; return; }
       $("[data-u-nome]").textContent = u.nome.split(" ")[0];
-      prof.nome.value = u.nome; prof.telefono.value = u.telefono; prof.marketing.checked = u.marketing;
+      prof.nome.value = u.nome; prof.telefono.value = u.telefono; prof.marketing.checked = u.marketing; prof.marketingTel.checked = u.marketingTel;
       $("[data-u-email-campo]").value = u.email;
       caricaOrdini();
     });

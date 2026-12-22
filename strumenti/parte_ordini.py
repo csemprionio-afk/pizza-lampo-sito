@@ -170,7 +170,7 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
     <p class="conferma-legale">La pizzeria ti conferma l'ordine in pochi secondi. Inviando accetti le <a href="condizioni.html">condizioni di vendita</a> (cibo fresco: niente recesso) e l'<a href="privacy.html">informativa privacy</a>.</p>
     <div class="conferma">
       <p class="conferma__riepilogo" data-riepilogo>Scegli un orario di ritiro.</p>
-      <button class="pulsante pulsante--rosso pulsante--grande" type="button" data-invia disabled>Invia l'ordine</button>
+      <button class="pulsante pulsante--rosso pulsante--grande" type="button" data-invia disabled>Ordina con obbligo di pagare</button>
       <p class="modulo__esito" role="alert" data-esito></p>
     </div>
   </div>
@@ -240,11 +240,15 @@ account = testa("Il mio account – Pizza Lampo Terni", "Accedi o registrati per
     <form class="riquadro modulo" data-modulo="completa" data-vista-completa hidden novalidate>
       <p class="occhiello">Passo 2 di 2</p>
       <h2>Ultimo passo</h2>
-      <p class="piccolo">Account: <strong data-email-google></strong></p>
       <div class="campo"><label for="c-nome">Nome e cognome</label><input id="c-nome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required maxlength="60"></div>
-      <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Lo vede solo la pizzeria, per avvisarti se c'è un problema con l'ordine.</small></div>
+      <div class="campo"><label for="c-email">Email</label><input id="c-email" type="email" data-email-google readonly aria-describedby="c-email-nota"><small id="c-email-nota">È quella del tuo account Google.</small></div>
+      <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Serve per l'ordine: ti chiamiamo se c'è un problema.</small></div>
       <div class="campo campo--consenso"><input id="c-privacy" name="privacy" type="checkbox" required><label for="c-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</label></div>
-      <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Facoltativo: voglio ricevere offerte e novità di Pizza Lampo via email. Puoi toglierlo quando vuoi.</label></div>
+      <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
+        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
+        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi da «Il mio account». Dai 14 anni in su.</p>
+      </fieldset>
       <button class="pulsante pulsante--rosso pulsante--largo" type="submit">Salva e continua {I_FRECCIA}</button>
       <p class="modulo__esito" role="alert"></p>
     </form>
@@ -264,9 +268,13 @@ account = testa("Il mio account – Pizza Lampo Terni", "Accedi o registrati per
         <h3>I miei dati</h3>
         <form class="riquadro modulo" data-modulo="profilo" novalidate>
           <div class="campo"><label for="p-nome">Nome e cognome</label><input id="p-nome" name="nome" type="text" required maxlength="60"></div>
-          <div class="campo"><label for="p-tel">Telefono</label><input id="p-tel" name="telefono" type="tel" required maxlength="20"></div>
-          <div class="campo"><label>Email</label><input type="email" data-u-email-campo disabled></div>
-          <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Voglio ricevere offerte e novità via email.</label></div>
+          <div class="campo"><label for="p-email">Email</label><input id="p-email" type="email" data-u-email-campo readonly aria-describedby="p-email-nota"><small id="p-email-nota">È quella del tuo account Google.</small></div>
+          <div class="campo"><label for="p-tel">Telefono</label><input id="p-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"></div>
+          <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
+        <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Sì, via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="p-mkt-tel" name="marketingTel" type="checkbox"><label for="p-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
+        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi: togli la spunta e salva. Dai 14 anni in su.</p>
+      </fieldset>
           <button class="pulsante pulsante--rosso" type="submit">Salva</button>
           <p class="modulo__esito" role="status"></p>
         </form>

@@ -9,6 +9,7 @@
   if (!pagina) return;
   var C = window.PL_CARRELLO, F = window.PL_FORNO, PL = window.PL;
   var $ = function (s) { return pagina.querySelector(s); };
+  var INVIA = "Ordina con obbligo di pagare";   /* art. 51 c. 2 Codice del consumo: il pulsante deve dire che si paga */
   var pub, giornoScelto = null, oraScelta = 0, invio = false;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -123,7 +124,7 @@
     if (idx >= 1) {
       f("[data-f-num]").textContent = o.num || "";
       f("[data-f-ora]").textContent = F.ora(o.due);
-      f("[data-f-msg]").textContent = o.stato === "pronto" ? "La tua pizza è pronta: ti aspettiamo!" : o.stato === "ritirato" ? "Ritirato. Buon appetito!" : "Paghi al ritiro. In sala guarda lo schermo: ti chiamiamo con il numero " + (o.num || "") + ".";
+      f("[data-f-msg]").textContent = o.stato === "pronto" ? "La tua pizza è pronta: ti aspettiamo!" : o.stato === "ritirato" ? "Ritirato. Buon appetito!" : (o.totale != null ? "Paghi " + F.euro(o.totale) + " al ritiro." : "Paghi al ritiro.") + " In sala guarda lo schermo: ti chiamiamo con il numero " + (o.num || "") + ".";
     }
     /* annullare dal sito: solo finché la pizza non è in preparazione (decide la cassa) */
     var ab = f("[data-f-annulla-box]"), am = f("[data-f-annulla-msg]"), bt = f("[data-f-annulla]");
@@ -150,9 +151,16 @@
     var esito = $("[data-esito]"); esito.textContent = "";
     invio = true; aggiornaConferma(); $("[data-invia]").textContent = "Controllo il forno…";
     /* un attimo prima di inviare rileggo il forno: se l'orario si è riempito, il cliente lo sceglie di nuovo */
-    var controllo = PL.ricontrolla ? PL.ricontrolla().catch(function () {}) : Promise.resolve();
+    var controllo = PL.ricontrolla ? PL.ricontrolla().catch(function () {}) : Promise.resolve(), prima = C.totale();
     controllo.then(function () {
-      if (!oraScelta) { invio = false; $("[data-invia]").textContent = "Invia l'ordine"; aggiornaConferma(); return; }
+      /* anche i prezzi si rileggono dalla cassa: se sono cambiati, il cliente vede il nuovo totale prima di confermare */
+      if (pub && pub.menu) C.applicaMenu(pub.menu, pub);
+      var cambiato = Math.abs(C.totale() - prima) > 0.004, manca = C.nonDisponibili().length;
+      if (oraScelta && (cambiato || manca)) {
+        esito.className = "modulo__esito errore";
+        esito.textContent = manca ? "Un prodotto non è più disponibile: toglilo dal carrello per ordinare." : "In pizzeria è appena cambiato un prezzo: il totale ora è " + F.euro(C.totale()) + ". Se va bene, premi di nuovo.";
+      }
+      if (!oraScelta || cambiato || manca) { invio = false; $("[data-invia]").textContent = INVIA; aggiornaConferma(); return; }
       $("[data-invia]").textContent = "Invio in corso…";
       invia(esito);
     });
@@ -165,7 +173,7 @@
       PL.ascoltaOrdine(r.id, mostraRisposta);
     }).catch(function (e) {
       esito.className = "modulo__esito errore"; esito.textContent = PL.errore(e);
-    }).finally(function () { invio = false; $("[data-invia]").textContent = "Invia l'ordine"; aggiornaConferma(); });
+    }).finally(function () { invio = false; $("[data-invia]").textContent = INVIA; aggiornaConferma(); });
   }
 
   /* ---------- Avvio ---------- */

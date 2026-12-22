@@ -86,6 +86,13 @@ function staff(S, fs, stop) {
   /* clienti */
   S.getDocs(S.collection(fs, "clienti")).then(q => { clienti = q.docs.map(d => Object.assign({ uid: d.id }, d.data())); disegnaOggi(); disegnaClienti(); }).catch(() => {});
 
+  /* privacy: le richieste d'ordine più vecchie di 24 mesi si cancellano da sole quando si apre l'area riservata
+     (il piano gratuito di Firebase non ha la cancellazione automatica) */
+  S.getDocs(S.query(S.collection(fs, "webOrders"), S.where("scade", "<", S.Timestamp.now()), S.limit(300))).then(q => {
+    if (q.empty) return;
+    const b = S.writeBatch(fs); q.forEach(d => b.delete(d.ref)); return b.commit();
+  }).catch(() => {});
+
   /* foto del sito */
   stop.push(S.onSnapshot(S.collection(fs, "sitoFoto"), q => {
     foto = q.docs.map(d => { const x = d.data(); return { id: d.id, th: x.th, cap: x.cap || "", ord: x.ord || 0, at: x.at || 0 }; }).sort((a, b) => a.ord - b.ord || b.at - a.at);
@@ -95,7 +102,7 @@ function staff(S, fs, stop) {
   function righe(o) {
     return (o.righe || []).map(r => {
       const m = (r.gusti || []).concat((r.k || []), (r.t || []).map(x => "senza " + x), (r.d || []).map(x => "doppio " + x), (r.e || []).map(x => "+ " + x));
-      return "<li>" + r.q + "× " + esc(r.n) + (m.length ? " <small>(" + esc(m.join(", ")) + ")</small>" : "") + (r.nota ? " <small>· " + esc(r.nota) + "</small>" : "") + "</li>";
+      return "<li>" + (+r.q || 0) + "× " + esc(r.n) + (m.length ? " <small>(" + esc(m.join(", ")) + ")</small>" : "") + (r.nota ? " <small>· " + esc(r.nota) + "</small>" : "") + "</li>";
     }).join("");
   }
   function scheda(o) {
@@ -115,7 +122,7 @@ function staff(S, fs, stop) {
     $("[data-a-numeri]").innerHTML =
       n(og.length, "richieste oggi") + n(buoni.length, "confermate") + n(rif.length, "rifiutate") +
       n(euro(buoni.reduce((t, o) => t + (+o.totale || +o.totaleStimato || 0), 0)), "incasso dal sito oggi") +
-      n(clienti.length, "clienti registrati") + n(clienti.filter(c => c.marketing).length, "vogliono le offerte");
+      n(clienti.length, "clienti registrati") + n(clienti.filter(c => c.marketing).length, "offerte via email") + n(clienti.filter(c => c.mktTel).length, "offerte sul telefono");
     $("[data-a-oggi]").innerHTML = og.length ? og.sort((a, b) => a.due - b.due).map(scheda).join("") : '<div class="fumetto">' + (($(".lampino-testata svg") || {}).outerHTML || "") + "<p>Ancora nessun ordine dal sito oggi.</p></div>";
     const top = {};
     ordini.filter(o => BUONI.includes(o.stato)).forEach(o => (o.righe || []).forEach(r => { top[r.n] = (top[r.n] || 0) + (+r.q || 0); }));
@@ -131,11 +138,14 @@ function staff(S, fs, stop) {
   function disegnaClienti() {
     const conta = {}; ordini.forEach(o => { conta[o.uid] = (conta[o.uid] || 0) + 1; });
     $("[data-a-clienti]").innerHTML = clienti.sort((a, b) => (b.creato || 0) - (a.creato || 0)).map(c =>
-      "<tr><td>" + esc(c.nome) + "</td><td><a href=\"tel:" + esc(String(c.tel || "").replace(/\s/g, "")) + "\">" + esc(c.tel) + "</a></td><td>" + esc(c.email) + "</td><td>" + (c.marketing ? "sì" : "no") + "</td><td>" + (c.creato ? giorno(c.creato) : "") + "</td><td>" + (conta[c.uid] || 0) + "</td></tr>").join("") || '<tr><td colspan="6">Nessun cliente ancora.</td></tr>';
+      "<tr><td>" + esc(c.nome) + "</td><td><a href=\"tel:" + esc(String(c.tel || "").replace(/\s/g, "")) + "\">" + esc(c.tel) + "</a></td><td>" + esc(c.email) + "</td><td>" + (c.marketing ? "sì" : "no") + "</td><td>" + (c.mktTel ? "sì" : "no") + "</td><td>" + (c.creato ? giorno(c.creato) : "") + "</td><td>" + (conta[c.uid] || 0) + "</td></tr>").join("") || '<tr><td colspan="7">Nessun cliente ancora.</td></tr>';
   }
   $("[data-a-csv]").addEventListener("click", () => {
-    const q = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const csv = "﻿Nome;Telefono;Email;Offerte;Iscritto\n" + clienti.map(c => [c.nome, c.tel, c.email, c.marketing ? "si" : "no", c.creato ? new Date(c.creato).toLocaleDateString("it-IT") : ""].map(q).join(";")).join("\n");
+    /* un nome che comincia con = + - @ in Excel diventerebbe una formula: davanti ci va un apostrofo (il telefono con +39 resta com'è) */
+    const sic = v => /^[=+\-@\t\r]/.test(v) && !/^\+[0-9 ]+$/.test(v) ? "'" + v : v;
+    const q = v => '"' + sic(String(v == null ? "" : v)).replace(/"/g, '""') + '"';
+    const g = t => t ? new Date(t).toLocaleDateString("it-IT") : "";
+    const csv = "﻿Nome;Telefono;Email;Offerte email;Data scelta email;Offerte telefono (SMS-WhatsApp);Data scelta telefono;Iscritto\n" + clienti.map(c => [c.nome, c.tel, c.email, c.marketing ? "si" : "no", g(c.mktAt), c.mktTel ? "si" : "no", g(c.mktTelAt), g(c.creato)].map(q).join(";")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "clienti-pizza-lampo.csv"; a.click();
   });
 
