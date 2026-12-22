@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=25">
+  <link rel="stylesheet" href="css/style.css?v=26">
   <meta name="robots" content="noindex">
 </head>
 <body class="pagina-modulo">
@@ -109,15 +109,17 @@
     <div data-vista-utente hidden>
       <div class="area__testa">
         <h2>Ciao, <span data-u-nome></span></h2>
-        <div class="azioni"><a class="pulsante pulsante--rosso" href="menu.html">Nuovo ordine <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="pulsante pulsante--contorno" type="button" data-esci>Esci</button></div>
+        <div class="azioni"><a class="pulsante pulsante--rosso" href="ordina.html" data-continua hidden>Continua l'ordine <span data-continua-n></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="pulsante pulsante--rosso" href="menu.html" data-nuovo>Nuovo ordine <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><button class="pulsante pulsante--contorno" type="button" data-esci>Esci</button></div>
       </div>
+
+      <nav class="salti" aria-label="In questa pagina"><a href="#ordini">Ordini</a><a href="#dati">I miei dati</a><a href="#privacy">Privacy</a></nav>
 
       <section id="ordini" class="area__sezione">
         <h3>I miei ordini</h3>
         <div data-lista-ordini><p>Caricamento…</p></div>
       </section>
 
-      <section class="area__sezione">
+      <section id="dati" class="area__sezione">
         <h3>I miei dati</h3>
         <form class="riquadro modulo" data-modulo="profilo" novalidate>
           <div class="campo"><label for="p-nome">Nome e cognome</label><input id="p-nome" name="nome" type="text" required maxlength="60"></div>
@@ -133,7 +135,7 @@
         </form>
       </section>
 
-      <section class="area__sezione">
+      <section id="privacy" class="area__sezione">
         <h3>Privacy</h3>
         <div class="riquadro">
           <p>Puoi scaricare una copia di tutti i tuoi dati o eliminare l'account. Eliminando l'account cancelliamo profilo e storico ordini.</p>
@@ -190,13 +192,13 @@
   <a class="pulsante pulsante--rosso" href="menu.html">Ordina online</a>
 </div>
 
-<script src="js/dati.js?v=25" defer></script>
-<script src="js/main.js?v=25" defer></script>
-<script src="js/menu-dati.js?v=25" defer></script>
-<script src="js/firebase-config.js?v=25" defer></script>
-<script src="js/forno.js?v=25" defer></script>
-<script src="js/servizio.js?v=25" defer></script>
-<script src="js/carrello.js?v=25" defer></script>
-<script src="js/account.js?v=25" defer></script>
+<script src="js/dati.js?v=26" defer></script>
+<script src="js/main.js?v=26" defer></script>
+<script src="js/menu-dati.js?v=26" defer></script>
+<script src="js/firebase-config.js?v=26" defer></script>
+<script src="js/forno.js?v=26" defer></script>
+<script src="js/servizio.js?v=26" defer></script>
+<script src="js/carrello.js?v=26" defer></script>
+<script src="js/account.js?v=26" defer></script>
 </body>
 </html>

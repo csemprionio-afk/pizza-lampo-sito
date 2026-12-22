@@ -10,7 +10,7 @@
   "use strict";
   var MENU = window.PIZZA_LAMPO_MENU, F = window.PL_FORNO;
   var CHIAVE = "pl_carrello_v2";
-  var VOCI = {}, vivo = false, EXTRA = [], DIETE = [], MENO = true;
+  var firmaMenu = "", VOCI = {}, vivo = false, EXTRA = [], DIETE = [], MENO = true;
   function norm(n) { return String(n || "").replace(/[’']/g, "'").trim().toLowerCase(); }
   /* Allergeni: valgono quelli della cassa. In più, se un ingrediente scritto li contiene di sicuro (es. «noci» = frutta a guscio)
      si aggiungono anche se in cassa qualcuno ha dimenticato la spunta. Non se ne toglie mai nessuno. */
@@ -128,6 +128,9 @@
     /* menu vero della cassa: prezzi, disponibilità, ingredienti extra e impasti */
     applicaMenu: function (lista, pub) {
       if (!lista || !lista.length) return;
+      /* il menu arriva ogni 10 secondi: se è uguale a prima non si ridisegna niente (la pagina non salta e chi scrive non perde il testo) */
+      var firma = JSON.stringify([lista, pub && [pub.ex, pub.diet, pub.less, pub.v]]);
+      if (firma === firmaMenu) return; firmaMenu = firma;
       var visti = {};
       lista.forEach(function (m) {
         /* un prodotto senza prezzo (0 €) non si può vendere online: non si mostra. I formati a gusti possono partire da 0 */

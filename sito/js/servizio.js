@@ -44,14 +44,14 @@
     function profilo(d) { var u = d.clienti[d.sessione]; return u ? { uid: d.sessione, email: u.email, nome: u.nome, telefono: u.tel || "", marketing: !!u.marketing, marketingTel: !!u.mktTel, completo: !!(u.nome && u.tel && u.privacyAt), foto: "" } : null; }
     function categoria(n) { var r = ""; MENU.categorie.forEach(function (c) { c.voci.forEach(function (v) { if (v.n === n) r = c.id; }); }); return r; }
 
-    /* la cassa finta pubblica orari ogni 15 minuti, 18:45–22:30, 10 pizze per fascia (12 meno il margine) */
+    /* la cassa finta pubblica orari ogni 15 minuti, 19:15–22:30, 10 pizze per fascia (12 meno il margine) */
     function pub() {
       var d = db(), giorni = [];
       for (var g = 0; g < 2; g++) {
         var d0 = new Date(); d0.setHours(0, 0, 0, 0); d0.setDate(d0.getDate() + g);
         if (d0.getDay() === 1) { giorni.push({ d: d0.getTime(), s: [] }); continue; } // lunedì chiuso
         var s = [];
-        for (var m = 18 * 60 + 45; m <= 22 * 60 + 30; m += 15) {
+        for (var m = 19 * 60 + 15; m <= 22 * 60 + 30; m += 15) {
           var t = d0.getTime() + m * 60000;
           if (t < Date.now() + 20 * 60000) continue;
           var usate = 0;
@@ -192,7 +192,7 @@
     M.disponibilita = function (cb) {
       var fermo = false, t = null, ultimo;
       function giro() {
-        fetch("/api/sito", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : ultimo === undefined ? null : ultimo; })
+        fetch("/api/sito", { cache: "no-store" }).then(function (r) { var h = Date.parse(r.headers.get("date") || ""); if (h && window.PL_FORNO && PL_FORNO.tara) PL_FORNO.tara(h); return r.ok ? r.json() : ultimo === undefined ? null : ultimo; })
           .catch(function () { return ultimo === undefined ? null : ultimo; })
           .then(function (d) { if (fermo) return; ultimo = d; cb(d); clearTimeout(t); t = setTimeout(giro, document.hidden ? 60000 : 10000); });
       }
@@ -214,7 +214,7 @@
     };
     /* il cliente chiede di annullare: la cassa decide (solo se la pizza non è ancora in preparazione) */
     M.annullaOrdine = function (id) { return S.updateDoc(S.doc(fs, "webOrders", id), { annulla: Date.now() }); };
-    M.ascoltaOrdine = function (id, cb) { return S.onSnapshot(S.doc(fs, "webOrders", id), function (d) { if (d.exists()) cb(Object.assign({ id: d.id }, d.data())); }); };
+    M.ascoltaOrdine = function (id, cb, no) { return S.onSnapshot(S.doc(fs, "webOrders", id), function (d) { if (d.exists()) cb(Object.assign({ id: d.id }, d.data())); else if (no) no(); }, function () { if (no) no(); }); };
     M.mieiOrdini = function () {
       var u = auth.currentUser; if (!u) return Promise.resolve([]);
       return S.getDocs(S.query(S.collection(fs, "webOrders"), S.where("uid", "==", u.uid))).then(function (q) {
@@ -252,10 +252,29 @@
   ["accedi", "esci", "salvaProfilo", "inviaOrdine", "annullaOrdine", "mieiOrdini", "esportaDati", "eliminaAccount"].forEach(function (n) {
     window.PL[n] = function () { var a = arguments; return window.PL.pronto().then(function () { return motore[n].apply(motore, a); }); };
   });
-  window.PL.ascoltaOrdine = function (id, cb) {
+  window.PL.ascoltaOrdine = function (id, cb, no) {
     var stop = null, fermo = false;
-    window.PL.pronto().then(function () { if (!fermo) stop = motore.ascoltaOrdine(id, cb); });
+    window.PL.pronto().then(function () { if (!fermo) stop = motore.ascoltaOrdine(id, cb, no); });
     return function () { fermo = true; if (stop) stop(); };
+  };
+  /* modulo «nome, email, telefono» del primo accesso: lo stesso nella pagina account e dentro l'ordine */
+  window.PL.moduloDati = function (form, fatto) {
+    var es = form.querySelector(".modulo__esito"), bt = form.querySelector("button[type=submit]");
+    function no(t, campo) { es.className = "modulo__esito errore"; es.textContent = t; if (campo) campo.focus(); }
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault(); es.textContent = "";
+      if (!form.nome.value.trim()) return no("Scrivi nome e cognome.", form.nome);
+      if (!/^[+0-9 ]{6,20}$/.test(form.telefono.value.trim())) return no("Scrivi un numero di telefono valido.", form.telefono);
+      if (!form.privacy.checked) return no("Per ordinare serve aver letto l'informativa privacy.", form.privacy);
+      bt.disabled = true;
+      window.PL.salvaProfilo({ nome: form.nome.value, telefono: form.telefono.value, marketing: form.marketing.checked, marketingTel: form.marketingTel.checked })
+        .then(function () { if (fatto) fatto(); }).catch(function (x) { no(errore(x)); }).finally(function () { bt.disabled = false; });
+    });
+    return function (u) {   // riempie i campi senza cancellare quello che il cliente ha già scritto
+      if (!form.nome.value) form.nome.value = u.nome || "";
+      if (!form.telefono.value) form.telefono.value = u.telefono || "";
+      form.querySelector("[data-email-google]").value = u.email || "";
+    };
   };
   window.PL.accediGoogle = function () { return window.PL.accedi("google"); };
   window.PL.accessi = (CFG.accessi && CFG.accessi.length ? CFG.accessi : ["google"]);

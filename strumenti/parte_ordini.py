@@ -127,11 +127,35 @@ scrivi("menu.html", menu)
 
 NOINDEX = '  <meta name="robots" content="noindex">\n'
 
+# nome, email, telefono: lo stesso modulo nella pagina account e dentro l'ordine
+MODULO_DATI = """      <div class="campo"><label for="c-nome">Nome e cognome</label><input id="c-nome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required maxlength="60"></div>
+      <div class="campo"><label for="c-email">Email</label><input id="c-email" type="email" data-email-google readonly aria-describedby="c-email-nota"><small id="c-email-nota">È quella del tuo account Google.</small></div>
+      <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Serve per l'ordine: ti chiamiamo se c'è un problema.</small></div>
+      <div class="campo campo--consenso"><input id="c-privacy" name="privacy" type="checkbox" required><label for="c-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</label></div>
+      <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
+        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
+        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi da «Il mio account». Dai 14 anni in su.</p>
+      </fieldset>
+      <button class="pulsante pulsante--rosso pulsante--largo" type="submit">Salva e continua """ + I_FRECCIA + """</button>
+      <p class="modulo__esito" role="alert"></p>
+"""
+
 # ================= ORDINA =================
 ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da asporto da Pizza Lampo e scegli l'orario di ritiro.", "ordina", NOINDEX) \
   + intestazione("").replace("<body>", '<body class="con-carrello">') + testata("Ordina online", "Il tuo ordine", "Scegli l'orario e conferma. Paghi al ritiro.") + f"""
   <div class="contenitore spazio-sotto ordine" data-pagina-ordina>
     <p class="avviso avviso--prova" data-avviso-prova hidden>Modalità prova: gli ordini restano solo in questo browser e non arrivano in pizzeria.</p>
+
+    <section class="quando" data-quando data-fase="controllo" aria-label="Quando puoi ordinare">
+      <div class="quando__testo" role="status"><strong data-q-titolo>Controllo il forno…</strong><p data-q-testo></p></div>
+      <a class="pulsante pulsante--rosso" href="tel:{TEL_LINK}" data-q-chiama hidden>{I_TEL}Chiama</a>
+      <ol class="quando__linea">
+        <li data-q-inizio><b>17:00</b><span>inizi a ordinare</span></li>
+        <li data-q-ritiro><b>19:15</b><span>primo ritiro</span></li>
+        <li data-q-fine><b>22:30</b><span>ultimo ritiro</span></li>
+      </ol>
+    </section>
 
     <section class="passo" aria-labelledby="passo-1">
       <h2 id="passo-1"><span class="passo__n">1</span>Carrello</h2>
@@ -148,18 +172,20 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
       <h2 id="passo-2"><span class="passo__n">2</span>Orario di ritiro</h2>
       <p class="passo__aiuto" data-info-forno></p>
       <div class="giorni" role="tablist" aria-label="Giorno di ritiro" data-giorni></div>
-      <div class="orari" data-orari aria-live="polite"></div>
+      <div class="orari" data-orari></div>
     </section>
 
     <section class="passo" aria-labelledby="passo-3">
       <h2 id="passo-3"><span class="passo__n">3</span>I tuoi dati</h2>
       <div data-blocco-ospite>
-        <p>Entra con Google: un tocco, nessuna password nuova.</p>
-        <a class="pulsante pulsante--google pulsante--largo" href="account.html?vai=ordina">{I_GOOGLE}Accedi per ordinare</a>
+        <p>Entra con Google: un tocco, nessuna password nuova. Carrello e orario restano qui.</p>
+        <button class="pulsante pulsante--google pulsante--largo" type="button" data-accedi-qui>{I_GOOGLE}Accedi per ordinare</button>
+        <p class="modulo__esito" role="alert" data-esito-accesso></p>
       </div>
       <div data-blocco-profilo hidden>
-        <p>Manca solo il tuo numero di telefono.</p>
-        <a class="pulsante pulsante--rosso" href="account.html?vai=ordina">Completa i dati</a>
+        <p>Solo la prima volta: controlla il nome e scrivi il telefono.</p>
+        <form class="modulo" data-modulo="completa" novalidate>
+{MODULO_DATI}        </form>
       </div>
       <div data-blocco-utente hidden>
         <p class="riepilogo-utente"><strong data-u-nome></strong><br><span data-u-tel></span> · <span data-u-email></span></p>
@@ -181,6 +207,7 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
         <p class="occhiello">Ordine inviato</p>
         <h2>Aspetta un attimo…</h2>
         <p>La pizzeria sta controllando il forno. <span class="attesa" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        <p class="avviso" data-f-lento role="status" hidden><strong>L'ordine non è ancora confermato.</strong> Ci vuole più del solito: tieni aperta questa pagina, oppure chiamaci al <a href="tel:{TEL_LINK}">{TEL}</a>.</p>
       </div>
       <div data-f-ok hidden>
         <p class="occhiello">Ordine confermato</p>
@@ -240,31 +267,22 @@ account = testa("Il mio account – Pizza Lampo Terni", "Accedi o registrati per
     <form class="riquadro modulo" data-modulo="completa" data-vista-completa hidden novalidate>
       <p class="occhiello">Passo 2 di 2</p>
       <h2>Ultimo passo</h2>
-      <div class="campo"><label for="c-nome">Nome e cognome</label><input id="c-nome" name="nome" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" required maxlength="60"></div>
-      <div class="campo"><label for="c-email">Email</label><input id="c-email" type="email" data-email-google readonly aria-describedby="c-email-nota"><small id="c-email-nota">È quella del tuo account Google.</small></div>
-      <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Serve per l'ordine: ti chiamiamo se c'è un problema.</small></div>
-      <div class="campo campo--consenso"><input id="c-privacy" name="privacy" type="checkbox" required><label for="c-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</label></div>
-      <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
-        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, via <strong>email</strong></label></div>
-        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
-        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi da «Il mio account». Dai 14 anni in su.</p>
-      </fieldset>
-      <button class="pulsante pulsante--rosso pulsante--largo" type="submit">Salva e continua {I_FRECCIA}</button>
-      <p class="modulo__esito" role="alert"></p>
-    </form>
+{MODULO_DATI}    </form>
 
     <div data-vista-utente hidden>
       <div class="area__testa">
         <h2>Ciao, <span data-u-nome></span></h2>
-        <div class="azioni"><a class="pulsante pulsante--rosso" href="menu.html">Nuovo ordine {I_FRECCIA}</a><button class="pulsante pulsante--contorno" type="button" data-esci>Esci</button></div>
+        <div class="azioni"><a class="pulsante pulsante--rosso" href="ordina.html" data-continua hidden>Continua l'ordine <span data-continua-n></span>{I_FRECCIA}</a><a class="pulsante pulsante--rosso" href="menu.html" data-nuovo>Nuovo ordine {I_FRECCIA}</a><button class="pulsante pulsante--contorno" type="button" data-esci>Esci</button></div>
       </div>
+
+      <nav class="salti" aria-label="In questa pagina"><a href="#ordini">Ordini</a><a href="#dati">I miei dati</a><a href="#privacy">Privacy</a></nav>
 
       <section id="ordini" class="area__sezione">
         <h3>I miei ordini</h3>
         <div data-lista-ordini><p>Caricamento…</p></div>
       </section>
 
-      <section class="area__sezione">
+      <section id="dati" class="area__sezione">
         <h3>I miei dati</h3>
         <form class="riquadro modulo" data-modulo="profilo" novalidate>
           <div class="campo"><label for="p-nome">Nome e cognome</label><input id="p-nome" name="nome" type="text" required maxlength="60"></div>
@@ -280,7 +298,7 @@ account = testa("Il mio account – Pizza Lampo Terni", "Accedi o registrati per
         </form>
       </section>
 
-      <section class="area__sezione">
+      <section id="privacy" class="area__sezione">
         <h3>Privacy</h3>
         <div class="riquadro">
           <p>Puoi scaricare una copia di tutti i tuoi dati o eliminare l'account. Eliminando l'account cancelliamo profilo e storico ordini.</p>

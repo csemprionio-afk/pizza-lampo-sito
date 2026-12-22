@@ -17,17 +17,11 @@
   }
   function aggiorna() {
     if (pub === undefined) return;
-    var fin = F.finestraOrdini();
-    if (!fin.aperta) return scrivi("Ordini online " + fin.da + "–" + fin.a + " · ora chiamaci", "chiuso", true);
-    if (!F.attivo(pub)) return scrivi("Ordini online chiusi ora · chiamaci", "chiuso");
-    var b = C ? C.bisogno() : { tonde: 1, fam: 0, metro: 0 };
-    if (!b.tonde && !b.fam && !b.metro) b.tonde = 1;
-    var giorni = F.giorni(pub);
-    for (var i = 0; i < giorni.length; i++) {
-      var o = F.orari(giorni[i], b).filter(function (x) { return x.ok; })[0];
-      if (o) return scrivi("Primo ritiro: " + (giorni[i].etichetta === "Oggi" ? "oggi" : giorni[i].etichetta.toLowerCase()) + " alle " + o.ora, "aperto");
-    }
-    scrivi("Forno pieno · chiamaci", "chiuso");
+    var s = F.situazione(pub, C ? C.bisogno() : null), fin = F.finestraOrdini();
+    if (s.fase === "aperto" || s.fase === "domani") return scrivi((s.fase === "aperto" ? "Ordina ora" : s.titolo) + " · ritiro " + s.quando, "aperto");
+    if (s.fase === "prima") return scrivi("Si ordina dalle " + fin.da + " · tra " + F.durata(fin.mancano), "chiuso", true);
+    if (s.fase === "dopo") return scrivi("Si ordina domani dalle " + fin.da, "chiuso", true);
+    scrivi(s.fase === "pieno" ? "Forno al completo · chiamaci" : "Ordini dal sito in pausa · chiamaci", "chiuso");
   }
   window.PL.disponibilita(function (p) {
     pub = p; aggiorna();

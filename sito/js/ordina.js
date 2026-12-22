@@ -10,6 +10,13 @@
   var C = window.PL_CARRELLO, F = window.PL_FORNO, PL = window.PL;
   var $ = function (s) { return pagina.querySelector(s); };
   var INVIA = "Ordina con obbligo di pagare";   /* art. 51 c. 2 Codice del consumo: il pulsante deve dire che si paga */
+  /* quello che il cliente ha già scelto resta anche se cambia pagina o ricarica (solo in questa scheda) */
+  var MEM = "pl_ordine_v1";
+  function ricorda() { try { sessionStorage.setItem(MEM, JSON.stringify({ t: oraScelta, note: $("[data-note]").value })); } catch (e) {} }
+  function ricordato() { try { return JSON.parse(sessionStorage.getItem(MEM)) || {}; } catch (e) { return {}; } }
+  /* scrive in pagina solo se è cambiato davvero: niente salti mentre si scorre, si tocca o si scrive */
+  function metti(el, html) { if (el.__html === html) return false; el.__html = html; el.innerHTML = html; return true; }
+  function vai(el) { if (el) el.scrollIntoView({ block: "start" }); }
   var pub, giornoScelto = null, oraScelta = 0, invio = false;
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
@@ -18,7 +25,8 @@
     var righe = C.righe();
     $("[data-vuoto]").hidden = righe.length > 0;
     $("[data-blocco-totale]").hidden = !righe.length;
-    $("[data-righe]").innerHTML = righe.map(function (r, i) {
+    var box = $("[data-righe]"), attivo = document.activeElement, campo = attivo && box.contains(attivo) ? attivo.getAttribute("data-nota") : null, dove = campo !== null ? attivo.selectionStart : 0;
+    var nuovo = metti(box, righe.map(function (r, i) {
       var v = C.voce(r.n);
       return '<div class="riga-carrello' + (v.ok ? "" : " non-disponibile") + '">' +
         '<div class="riga-carrello__info"><strong>' + esc(v.n) + "</strong><small>" + (v.ok ? esc(C.descriviRiga(r)) : "Non disponibile oggi: toglilo per ordinare") + "</small>" +
@@ -27,7 +35,8 @@
         '<button type="button" class="riga-azione riga-azione--elimina" data-elimina="' + i + '" aria-label="Elimina ' + esc(v.n) + ' dal carrello">Elimina</button></div></div>' +
         '<div class="quantita"><button type="button" data-meno="' + i + '" aria-label="Togli una ' + esc(v.n) + '">−</button><span>' + r.q + '</span><button type="button" data-piu="' + i + '" aria-label="Aggiungi una ' + esc(v.n) + '">+</button></div>' +
         '<span class="riga-carrello__prezzo">' + F.euro(C.prezzoRiga(r)) + "</span></div>";
-    }).join("");
+    }).join(""));
+    if (nuovo && campo !== null) { var c = box.querySelector('[data-nota="' + campo + '"]'); if (c) { c.focus({ preventScroll: true }); try { c.setSelectionRange(dove, dove); } catch (e) {} } }
     $("[data-totale-ordine]").textContent = F.euro(C.totale());
   }
   pagina.addEventListener("click", function (e) {
@@ -37,81 +46,105 @@
     if (t.hasAttribute("data-elimina")) C.rimuovi(+t.getAttribute("data-elimina"));
     if (t.hasAttribute("data-modifica")) C.modificaRiga(+t.getAttribute("data-modifica"));
   });
-  pagina.addEventListener("change", function (e) { if (e.target.hasAttribute("data-nota")) C.nota(+e.target.getAttribute("data-nota"), e.target.value); });
+  pagina.addEventListener("input", function (e) { if (e.target.id === "c-tel") aggiornaConferma(); if (e.target.hasAttribute("data-note")) ricorda(); if (e.target.hasAttribute("data-nota")) C.nota(+e.target.getAttribute("data-nota"), e.target.value); });
+
+  /* ---------- Quando si può ordinare (in alto) ---------- */
+  function disegnaQuando() {
+    var s = F.situazione(pub, C.bisogno()), q = $("[data-quando]"), D = window.PIZZA_LAMPO || {}, O = D.ordiniOnline || ["17:00", "22:30"];
+    q.setAttribute("data-fase", s.fase);
+    metti($("[data-q-titolo]"), esc(s.titolo)); metti($("[data-q-testo]"), esc(s.testo));
+    $("[data-q-chiama]").hidden = ["prima", "dopo", "spento", "pieno"].indexOf(s.fase) === -1;
+    $("[data-q-inizio] b").textContent = O[0];
+    /* primo e ultimo ritiro: quelli veri della cassa, se ci sono */
+    var oggi = F.attivo(pub) ? F.giorni(pub).filter(function (g) { return g.diff === 0 && g.s.length; })[0] : null;
+    if (oggi) $("[data-q-fine] b").textContent = F.ora(oggi.s[oggi.s.length - 1][0]);
+    return s;
+  }
 
   /* ---------- 2. Orari dal forno ---------- */
+  var giorniVisti = [];
   function disegnaOrari() {
-    var box = $("[data-orari]"), gbox = $("[data-giorni]");
-    if (pub === undefined) { gbox.innerHTML = ""; box.innerHTML = '<p class="nota-orari">Controllo il forno…</p>'; return aggiornaConferma(); }
-    var fin = F.finestraOrdini();
-    if (!fin.aperta) {
-      gbox.innerHTML = "";
-      box.innerHTML = '<p class="nota-orari chiuso"><strong>Dal sito si ordina dalle ' + fin.da + ' alle ' + fin.a + '.</strong><br>Adesso chiamaci al <a href="tel:+390744461582">0744 461582</a>: il carrello resta salvato.</p>';
-      oraScelta = 0; return aggiornaConferma();
-    }
-    if (!F.attivo(pub)) {
-      gbox.innerHTML = "";
-      box.innerHTML = '<p class="nota-orari chiuso"><strong>Ordini online chiusi in questo momento.</strong><br>La pizzeria non è collegata o non accetta ordini dal sito: chiamaci al <a href="tel:+390744461582">0744 461582</a>.</p>';
-      oraScelta = 0; return aggiornaConferma();
-    }
-    var giorni = F.giorni(pub);
+    var box = $("[data-orari]"), gbox = $("[data-giorni]"), info = $("[data-info-forno]"), s = disegnaQuando();
+    var fermo = pub === undefined ? '<p class="nota-orari">Controllo il forno…</p>'
+      : !F.finestraOrdini().aperta || !F.attivo(pub) ? '<p class="nota-orari chiuso"><strong>' + esc(s.titolo) + "</strong><br>" + esc(s.testo) + " Il carrello resta salvato.</p>" : "";
+    if (fermo) { metti(gbox, ""); metti(info, ""); metti(box, fermo); return aggiornaConferma(); }
+    var giorni = giorniVisti = F.giorni(pub), bis = C.bisogno();
     var scelto = giornoScelto && giorni.filter(function (g) { return g.d === giornoScelto.d; })[0];
     if (!scelto && oraScelta) scelto = giorni.filter(function (g) { return oraScelta >= g.d && oraScelta < g.d + 864e5; })[0];
+    /* all'inizio si apre il primo giorno in cui c'è davvero posto (es. domani, se stasera è tardi) */
+    if (!scelto) scelto = giorni.filter(function (g) { return F.orari(g, bis).some(function (o) { return o.ok; }); })[0];
     giornoScelto = scelto || giorni[0];
-    gbox.innerHTML = giorni.map(function (g, i) {
+    metti(gbox, giorni.map(function (g, i) {
       var att = g.d === giornoScelto.d;
       return '<button type="button" role="tab" class="giorno' + (att ? " attivo" : "") + '" aria-selected="' + att + '" data-giorno="' + i + '"><strong>' + g.etichetta + "</strong><small>" + g.sotto + "</small></button>";
-    }).join("");
-    gbox.querySelectorAll("button").forEach(function (b) { b.addEventListener("click", function () { giornoScelto = giorni[+b.getAttribute("data-giorno")]; oraScelta = 0; disegnaOrari(); }); });
-
-    var bis = C.bisogno(), lista = F.orari(giornoScelto, bis);
-    var n = bis.tonde + bis.fam + bis.metro;
+    }).join(""));
     /* il cliente vede che gli orari arrivano in diretta dal forno della cassa, e quando sono stati aggiornati */
-    var info = $("[data-info-forno]");
-    info.innerHTML = '<span class="in-diretta" aria-hidden="true"></span><span>In diretta dal forno della pizzeria' + (pub && pub.at ? " · aggiornato alle " + F.ora(pub.at) : "") + "</span>";
-    info.title = n ? "Orari calcolati per " + n + (n === 1 ? " pizza" : " pizze") : "";
-    if (!lista.length) { box.innerHTML = '<p class="nota-orari">Nessun orario di ritiro per questo giorno.</p>'; oraScelta = 0; return aggiornaConferma(); }
+    metti(info, '<span class="in-diretta" aria-hidden="true"></span><span>In diretta dal forno della pizzeria' + (pub.at ? " · aggiornato alle " + F.ora(pub.at) : "") + "</span>");
+    var lista = F.orari(giornoScelto, bis);
+    if (!lista.length) { metti(box, '<p class="nota-orari">' + (giornoScelto.diff === 0 ? "Per oggi non ci sono più orari: guarda domani." : "Nessun orario di ritiro per questo giorno.") + "</p>"); oraScelta = 0; return aggiornaConferma(); }
     if (oraScelta && !lista.some(function (o) { return o.t === oraScelta && o.ok; })) {
       /* l'orario scelto si è appena riempito (altri ordini o la cassa): lo diciamo, non lo togliamo in silenzio */
       var es = $("[data-esito]"); es.className = "modulo__esito errore";
-      es.textContent = "L'orario delle " + F.ora(oraScelta) + " si è appena riempito: scegline un altro qui sopra.";
-      oraScelta = 0;
+      es.textContent = "Alle " + F.ora(oraScelta) + " non c'è più posto per questo ordine: scegli un altro orario.";
+      oraScelta = 0; ricorda();
     }
     /* consigliato: il primo orario in cui il forno ha ancora spazio largo; se non c'è, il primo possibile */
     var possibili = lista.filter(function (o) { return o.ok; });
     var primo = possibili.filter(function (o) { return o.livello === "libero"; })[0] || possibili[0];
-    box.innerHTML = (primo ? '<p class="primo-libero">Consigliato: <strong>' + primo.ora + '</strong> <button type="button" class="link" data-scegli="' + primo.t + '">Scegli</button></p>'
-      : '<p class="nota-orari">Il forno è pieno per questo giorno con questo ordine: prova domani o chiamaci.</p>') +
+    var fuoco = box.contains(document.activeElement) ? document.activeElement.getAttribute("data-t") || document.activeElement.getAttribute("data-scegli") : null;
+    var nuovo = metti(box, (primo ? '<p class="primo-libero">' + (oraScelta ? "Ritiri alle <strong>" + F.ora(oraScelta) + "</strong>" : "Consigliato: <strong>" + primo.ora + '</strong> <button type="button" class="link" data-scegli="' + primo.t + '">Scegli</button>') + "</p>"
+      : '<p class="nota-orari">Per questo ordine il forno è pieno: ' + (giornoScelto.diff === 0 ? "prova domani o chiamaci." : "chiamaci.") + "</p>") +
       lista.map(function (o) {
         var etich = !o.ok ? "Pieno" : o.livello === "quasi" ? "Ultimi posti" : "Libero";
         return '<button type="button" class="ora ora--' + o.livello + (oraScelta === o.t ? " scelta" : "") + (primo && o.t === primo.t ? " ora--consigliata" : "") + '" data-t="' + o.t + '"' + (o.ok ? "" : " disabled") +
           ' aria-pressed="' + (oraScelta === o.t) + '" aria-label="Ritiro alle ' + o.ora + ", " + etich + '">' + o.ora + '<i class="ora__barra" data-occ="' + (o.ok ? Math.min(100, Math.round(o.liberi / 12 * 100)) : 100) + '"></i>' + (o.livello === "libero" && o.ok ? "" : "<small>" + (o.ok ? "Ultimi" : "Pieno") + "</small>") + "</button>";
-      }).join("") + '<p class="legenda"><span class="l-libero"></span>libero <span class="l-quasi"></span>ultimi posti <span class="l-pieno"></span>pieno</p>';
-    box.querySelectorAll(".ora__barra").forEach(function (i) { i.style.setProperty("--occ", i.getAttribute("data-occ") + "%"); });
-    box.querySelectorAll(".ora:not([disabled]), [data-scegli]").forEach(function (b) {
-      b.addEventListener("click", function () { oraScelta = +(b.getAttribute("data-t") || b.getAttribute("data-scegli")); disegnaOrari(); });
-    });
+      }).join("") + '<p class="legenda"><span class="l-libero"></span>libero <span class="l-quasi"></span>ultimi posti <span class="l-pieno"></span>pieno</p>');
+    if (nuovo) {
+      box.querySelectorAll(".ora__barra").forEach(function (i) { i.style.setProperty("--occ", i.getAttribute("data-occ") + "%"); });
+      var f = fuoco && box.querySelector('[data-t="' + fuoco + '"]'); if (f) f.focus({ preventScroll: true });
+    }
     aggiornaConferma();
   }
+  /* un solo ascoltatore per tutti i pulsanti: un tocco vale sempre, anche mentre il forno si aggiorna */
+  $("[data-giorni]").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-giorno]"); if (!b) return;
+    giornoScelto = giorniVisti[+b.getAttribute("data-giorno")]; oraScelta = 0; ricorda(); disegnaOrari();
+  });
+  $("[data-orari]").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-t], [data-scegli]"); if (!b || b.disabled) return;
+    oraScelta = +(b.getAttribute("data-t") || b.getAttribute("data-scegli")); $("[data-esito]").textContent = ""; ricorda(); disegnaOrari();
+  });
 
   /* ---------- 3. Conferma ---------- */
+  /* il pulsante in basso porta sempre al passo che manca; solo l'ultimo invia l'ordine */
+  var prossimo = "";
   function aggiornaConferma() {
-    var u = PL.utente(), n = C.pezzi(), nd = C.nonDisponibili().length;
-    var ok = n > 0 && !nd && oraScelta && u && u.completo && !invio && F.attivo(pub) && F.finestraOrdini().aperta;
-    $("[data-invia]").disabled = !ok;
-    var t;
-    if (!n) t = "Il carrello è vuoto.";
-    else if (nd) t = "Togli i prodotti non disponibili.";
-    else if (!F.finestraOrdini().aperta) t = "Ordini dal sito dalle " + F.finestraOrdini().da + " alle " + F.finestraOrdini().a + ": ora chiamaci.";
-    else if (!F.attivo(pub)) t = "Ordini online chiusi in questo momento.";
-    else if (!oraScelta) t = "Scegli un orario di ritiro.";
-    else if (!u) t = "Entra con Google per confermare (in alto, «I tuoi dati»).";
-    else if (!u.completo) t = "Completa nome e telefono per confermare.";
-    else t = "Ritiro " + (giornoScelto.etichetta === "Oggi" ? "oggi" : giornoScelto.etichetta.toLowerCase()) + " alle " + F.ora(oraScelta) + " · " + F.euro(C.totale()) + ", paghi al ritiro";
+    var u = PL.utente(), n = C.pezzi(), nd = C.nonDisponibili().length, bt = $("[data-invia]"), t, scritta, s = F.situazione(pub, C.bisogno());
+    if (!n) { prossimo = "menu"; t = "Il carrello è vuoto."; scritta = "Vai al menu"; }
+    else if (nd) { prossimo = "carrello"; t = "Un prodotto oggi non c'è."; scritta = "Controlla il carrello"; }
+    else if (["controllo", "prima", "dopo", "spento", "pieno"].indexOf(s.fase) !== -1) { prossimo = ""; t = s.fase === "prima" ? "Il carrello resta salvato" : s.titolo; scritta = s.fase === "prima" ? "Si apre alle " + F.finestraOrdini().da : s.fase === "controllo" ? "Un attimo…" : "Ora non si può ordinare"; }
+    else if (!oraScelta) { prossimo = "orario"; t = "Passo 2: a che ora passi?"; scritta = "Scegli l'orario di ritiro"; }
+    else {
+      t = "Ritiro " + (giornoScelto && giornoScelto.diff === 0 ? "oggi" : giornoScelto ? giornoScelto.etichetta.toLowerCase() : "") + " alle " + F.ora(oraScelta) + " · " + F.euro(C.totale());
+      if (!u) { prossimo = "accedi"; scritta = "Accedi con Google"; }
+      else if (!u.completo) { prossimo = "dati"; scritta = $("#c-tel").value.trim() ? "Salva i dati" : "Scrivi il tuo telefono"; }
+      else { prossimo = "invia"; scritta = INVIA; t += ", paghi al ritiro"; }
+    }
+    if (!invio) bt.textContent = scritta;
+    bt.disabled = invio || !prossimo;
     $("[data-riepilogo]").textContent = t;
   }
+  function accedi() {
+    var e = $("[data-esito-accesso]"); e.textContent = "";
+    ricorda();
+    PL.accedi("google").then(function () { var u = PL.utente(); if (u && !u.completo) vai($("[data-blocco-profilo]").closest(".passo")); })
+      .catch(function (x) { e.className = "modulo__esito errore"; e.textContent = PL.errore(x); vai(e.closest(".passo")); });
+  }
+  $("[data-accedi-qui]").addEventListener("click", accedi);
+  var riempi = PL.moduloDati($('[data-modulo="completa"]'), function () { vai($("[data-blocco-utente]").closest(".passo")); });
 
   var fatto = document.querySelector("[data-fatto]");
+  var lento = 0;
   function mostraRisposta(o) {
     var f = function (s) { return fatto.querySelector(s); };
     var stati = ["nuovo", "accettato", "in_forno", "pronto", "ritirato"], idx = stati.indexOf(o.stato);
@@ -119,6 +152,9 @@
     fatto.querySelectorAll("[data-f-stati] li").forEach(function (li) { li.classList.toggle("fatto", stati.indexOf(li.getAttribute("data-stato")) <= idx); });
     f("[data-f-stati]").hidden = no;
     f("[data-f-nuovo]").hidden = o.stato !== "nuovo";
+    /* se la cassa non risponde entro 45 secondi il cliente lo sa, con il numero da chiamare */
+    clearTimeout(lento); f("[data-f-lento]").hidden = true;
+    if (o.stato === "nuovo") lento = setTimeout(function () { f("[data-f-lento]").hidden = false; }, Math.max(0, 45000 - (o.at ? Math.max(0, F.adesso() - o.at) : 0)));
     f("[data-f-ok]").hidden = idx < 1;
     f("[data-f-no]").hidden = !no;
     if (idx >= 1) {
@@ -148,7 +184,15 @@
   }
 
   $("[data-invia]").addEventListener("click", function () {
+    if (prossimo === "menu") { location.href = "menu.html"; return; }
+    if (prossimo === "carrello") return vai($("#passo-1").closest(".passo"));
+    if (prossimo === "orario") return vai($("#passo-2").closest(".passo"));
+    if (prossimo === "accedi") return accedi();
+    if (prossimo === "dati" && $("#c-tel").value.trim()) { $('[data-modulo="completa"] button[type=submit]').click(); return; }
+    if (prossimo === "dati") { vai($("#passo-3").closest(".passo")); $("#c-tel").focus({ preventScroll: true }); return; }
+    if (prossimo !== "invia" || invio) return;
     var esito = $("[data-esito]"); esito.textContent = "";
+    if (navigator.onLine === false) { esito.className = "modulo__esito errore"; esito.textContent = "Manca internet: controlla il collegamento e riprova."; return; }
     invio = true; aggiornaConferma(); $("[data-invia]").textContent = "Controllo il forno…";
     /* un attimo prima di inviare rileggo il forno: se l'orario si è riempito, il cliente lo sceglie di nuovo */
     var controllo = PL.ricontrolla ? PL.ricontrolla().catch(function () {}) : Promise.resolve(), prima = C.totale();
@@ -160,24 +204,34 @@
         esito.className = "modulo__esito errore";
         esito.textContent = manca ? "Un prodotto non è più disponibile: toglilo dal carrello per ordinare." : "In pizzeria è appena cambiato un prezzo: il totale ora è " + F.euro(C.totale()) + ". Se va bene, premi di nuovo.";
       }
-      if (!oraScelta || cambiato || manca) { invio = false; $("[data-invia]").textContent = INVIA; aggiornaConferma(); return; }
+      if (!oraScelta || cambiato || manca) { invio = false; aggiornaConferma(); return; }
       $("[data-invia]").textContent = "Invio in corso…";
       invia(esito);
     });
   });
   function invia(esito) {
+    /* rete lenta: l'ordine può ancora partire, quindi il cliente non deve rifarlo né chiudere */
+    var piano = setTimeout(function () { esito.className = "modulo__esito errore"; esito.textContent = "La rete è lenta: non chiudere la pagina, l'ordine sta partendo."; }, 12000);
     PL.inviaOrdine({ righe: C.perOrdine(), due: oraScelta, note: $("[data-note]").value.trim().slice(0, 300), totaleStimato: Math.round(C.totale() * 100) / 100 }).then(function (r) {
-      C.svuota();
-      pagina.hidden = true; fatto.hidden = false; fatto.focus(); window.scrollTo(0, 0);
-      mostraRisposta({ stato: "nuovo" });
-      PL.ascoltaOrdine(r.id, mostraRisposta);
+      C.svuota(); try { sessionStorage.removeItem(MEM); } catch (e) {}
+      /* l'indirizzo ricorda l'ordine: se il cliente ricarica la pagina ritrova numero e stato */
+      try { history.replaceState(null, "", "ordina.html?ordine=" + encodeURIComponent(r.id)); } catch (e) {}
+      segui(r.id);
     }).catch(function (e) {
       esito.className = "modulo__esito errore"; esito.textContent = PL.errore(e);
-    }).finally(function () { invio = false; $("[data-invia]").textContent = INVIA; aggiornaConferma(); });
+    }).finally(function () { clearTimeout(piano); invio = false; aggiornaConferma(); });
+  }
+
+  function segui(id) {
+    pagina.hidden = true; fatto.hidden = false; fatto.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: "instant" });
+    mostraRisposta({ stato: "nuovo" });
+    PL.ascoltaOrdine(id, mostraRisposta, function () { clearTimeout(lento); fatto.hidden = true; pagina.hidden = false; });
   }
 
   /* ---------- Avvio ---------- */
-  var q = +new URLSearchParams(location.search).get("ora"); if (q) oraScelta = q;
+  var par = new URLSearchParams(location.search), q = +par.get("ora"), mem = ricordato();
+  oraScelta = q || +mem.t || 0; if (mem.note) $("[data-note]").value = mem.note;
+  if (par.get("ordine")) PL.pronto().then(function () { if (PL.utente()) segui(par.get("ordine")); }).catch(function () {});
   disegnaCarrello();
   C.suCambio(function () { disegnaCarrello(); disegnaOrari(); });
   PL.pronto().then(function () {
@@ -186,10 +240,11 @@
       $("[data-blocco-ospite]").hidden = !!u;
       $("[data-blocco-profilo]").hidden = !(u && !u.completo);
       $("[data-blocco-utente]").hidden = !(u && u.completo);
+      if (u && !u.completo) riempi(u);
       if (u && u.completo) { $("[data-u-nome]").textContent = u.nome; $("[data-u-tel]").textContent = u.telefono; $("[data-u-email]").textContent = u.email; }
       aggiornaConferma();
     });
   });
   PL.disponibilita(function (p) { pub = p; disegnaOrari(); });
-  setInterval(function () { if (pub !== undefined) disegnaOrari(); }, 60000);
+  setInterval(function () { if (pub !== undefined && !pagina.hidden) disegnaOrari(); }, 15000);
 })();
