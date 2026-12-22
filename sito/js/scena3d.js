@@ -25,13 +25,16 @@
   var contenitore = tela.closest("[data-volo]") || tela.parentElement;
   var pocoMoto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var telefono = window.matchMedia("(max-width: 760px)").matches;
-  var DPR = Math.min(window.devicePixelRatio || 1, telefono ? 1.5 : 2);
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);   // se il telefono fa fatica si abbassa da solo (vedi «misura»)
 
   /* ---------- Disegno degli ingredienti (una volta sola) ---------- */
   function nuovaTela(w, h) { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+  /* gli ingredienti si disegnano più grandi del necessario, così da vicino restano nitidi */
+  var NITIDO = telefono ? 2 : 3;
+  function telaNitida(w, h) { var c = nuovaTela(w * NITIDO, h * NITIDO); c.getContext("2d").scale(NITIDO, NITIDO); return c; }
 
   function pomodoro() {
-    var c = nuovaTela(256, 256), g = c.getContext("2d");
+    var c = telaNitida(256, 256), g = c.getContext("2d");
     var r = g.createRadialGradient(95, 85, 10, 128, 135, 120);
     r.addColorStop(0, "#FF8A6E"); r.addColorStop(.35, "#E8352A"); r.addColorStop(.8, "#A5150F"); r.addColorStop(1, "#5E0806");
     g.fillStyle = r; g.beginPath(); g.ellipse(128, 135, 112, 104, 0, 0, Math.PI * 2); g.fill();
@@ -47,7 +50,7 @@
   }
 
   function mozzarella(seme) {
-    var c = nuovaTela(256, 256), g = c.getContext("2d"), n = 14, pts = [];
+    var c = telaNitida(256, 256), g = c.getContext("2d"), n = 14, pts = [];
     for (var i = 0; i < n; i++) {
       var a = i / n * Math.PI * 2, rr = 92 + Math.sin(i * 2.3 + seme) * 14 + Math.cos(i * 1.7 + seme * 2) * 10;
       pts.push([128 + Math.cos(a) * rr, 128 + Math.sin(a) * rr * .82]);
@@ -69,7 +72,7 @@
   }
 
   function basilico() {
-    var c = nuovaTela(256, 256), g = c.getContext("2d");
+    var c = telaNitida(256, 256), g = c.getContext("2d");
     g.translate(128, 128); g.rotate(-.5);
     var l = g.createLinearGradient(-60, -100, 60, 100);
     l.addColorStop(0, "#6BBF4E"); l.addColorStop(.5, "#3E8E33"); l.addColorStop(1, "#1F5420");
@@ -90,7 +93,7 @@
   }
 
   function oliva() {
-    var c = nuovaTela(160, 160), g = c.getContext("2d");
+    var c = telaNitida(160, 160), g = c.getContext("2d");
     var r = g.createRadialGradient(60, 55, 4, 80, 80, 70);
     r.addColorStop(0, "#6A5A55"); r.addColorStop(.5, "#2A1E1C"); r.addColorStop(1, "#0E0908");
     g.fillStyle = r; g.beginPath(); g.ellipse(80, 80, 66, 52, 0, 0, Math.PI * 2); g.fill();
@@ -100,7 +103,7 @@
   }
 
   function spicchio() {
-    var c = nuovaTela(320, 320), g = c.getContext("2d");
+    var c = telaNitida(320, 320), g = c.getContext("2d");
     g.translate(40, 40);
     // forma: triangolo con bordo curvo (crosta)
     g.beginPath(); g.moveTo(0, 0); g.lineTo(240, 30); g.arc(0, 0, 242, .124, 1.446); g.closePath();
@@ -145,39 +148,36 @@
     spicchio: [spicchio()],
     farina: [farina()]
   };
-  /* spicchi VERI: tagliati dalle foto di Lampo d'oro e Lampo arancione (stesso sito, nessun server esterno).
-     Finché le foto non sono caricate si vede lo spicchio disegnato. */
-  function spicchioFoto(img, quale) {
-    var c = nuovaTela(320, 320), g = c.getContext("2d"), R = 242, a0 = .124, a1 = 1.446;
-    g.translate(40, 40);
-    g.save();
-    g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 14; g.shadowOffsetY = 6;
-    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath(); g.fillStyle = "#C98A45"; g.fill();
-    g.restore();
-    g.save();
-    g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R, a0, a1); g.closePath(); g.clip();
-    /* la punta dello spicchio è il centro della pizza: la foto si ruota per prendere spicchi diversi */
-    g.rotate(-quale * Math.PI / 3);
-    g.drawImage(img, -R * 1.03, -R * 1.03, R * 2.06, R * 2.06);
-    g.restore();
+  /* spicchi VERI di Lampo d'oro e Lampo arancione, già ritagliati ad alta definizione (img/pizze/spicchio-*.webp).
+     Si caricano a pagina pronta; fino ad allora si vede lo spicchio disegnato. */
+  var SPESSORE = {};   // sagoma scura dello spicchio: fa il bordo, cioè lo spessore della pizza
+  function sagoma(img) {
+    var l = 370, c = nuovaTela(l, l), g = c.getContext("2d");
+    g.drawImage(img, 0, 0, l, l); g.globalCompositeOperation = "source-in";
+    var r = g.createLinearGradient(0, 0, l, 0); r.addColorStop(0, "#7A4A1C"); r.addColorStop(.75, "#9A5C22"); r.addColorStop(1, "#4A230C");
+    g.fillStyle = r; g.fillRect(0, 0, l, l);
     return c;
   }
-  [["img/pizze/lampo-doro.webp", [0, 3]], ["img/pizze/lampo-arancione.webp", [1, 4]]].forEach(function (f, n) {
-    var im = new Image(); im.decoding = "async";
-    im.onload = function () {
-      var nuovi = f[1].map(function (q) { return spicchioFoto(im, q); });
-      if (SPRITE.spicchio.length === 1 && SPRITE.spicchio[0].__disegnato) SPRITE.spicchio = [];
-      SPRITE.spicchio = SPRITE.spicchio.concat(nuovi);
-      var k = 0;
-      oggetti.forEach(function (o) { if (o.tipo === "spicchio") o.img = SPRITE.spicchio[k++ % SPRITE.spicchio.length]; });
-      if (protagonista) protagonista.img = SPRITE.spicchio[0];
-      richiedi();
-    };
-    im.src = f[0];
-  });
+  var FOTO_SPICCHI = ["img/pizze/spicchio-oro-1.webp", "img/pizze/spicchio-arancione-1.webp", "img/pizze/spicchio-oro-2.webp", "img/pizze/spicchio-arancione-2.webp"];
+  function caricaSpicchi() {
+    var pronti = [];
+    FOTO_SPICCHI.slice(0, telefono ? 3 : 4).forEach(function (f, n) {
+      var im = new Image(); im.decoding = "async";
+      im.onload = function () {
+        im.__vero = true; SPESSORE[im.src] = sagoma(im); pronti[n] = im;
+        var l = pronti.filter(Boolean), k = 0;
+        SPRITE.spicchio = l;
+        oggetti.forEach(function (o) { if (o.tipo === "spicchio" && o !== protagonista) o.img = l[k++ % l.length]; });
+        protagonista.img = pronti[0] || l[0];
+        richiedi();
+      };
+      im.src = f;
+    });
+  }
+  if (document.readyState === "complete") caricaSpicchi(); else window.addEventListener("load", caricaSpicchi);
   SPRITE.spicchio[0].__disegnato = true;
   // proporzioni: [tipo, peso, dimensione]
-  var TIPI = [["pomodoro", 4, 95], ["mozzarella", 4, 110], ["basilico", 5, 100], ["oliva", 3, 45], ["spicchio", 2, 260], ["farina", 6, 22]];
+  var TIPI = [["pomodoro", 4, 85], ["mozzarella", 3, 95], ["basilico", 5, 95], ["oliva", 3, 42], ["spicchio", 3, 230], ["farina", 6, 22]];
 
   /* ---------- Creazione della scena ---------- */
   function casuale(a, b) { return a + Math.random() * (b - a); }
@@ -205,8 +205,8 @@
   }
   // uno spicchio "protagonista" al centro, davanti alla telecamera
   var protagonista = telefono
-    ? { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 300, x: 70, y: 430, z: 520, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 }
-    : { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 340, x: 120, y: 40, z: 600, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 };
+    ? { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 285, x: 95, y: 470, z: 520, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 }
+    : { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 330, x: 190, y: 30, z: 600, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 };
   oggetti.push(protagonista);
 
   /* ---------- Dimensioni e scorrimento ---------- */
@@ -216,6 +216,7 @@
     W = r.width; H = r.height;
     tela.width = Math.round(W * DPR); tela.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.imageSmoothingQuality = "high";
     focale = Math.min(W, H) * 1.1;
     aspetto = Math.max(.55, W / H);          // allarga la scena sugli schermi larghi
     ingrandisci = W < 760 ? 1.3 : 1;          // ingredienti un po' più grandi su telefono
@@ -252,7 +253,33 @@
     new IntersectionObserver(function (v) { visibile = v[0].isIntersecting; if (visibile) richiedi(); }).observe(tela);
   }
 
+  /* se i fotogrammi sono lenti si abbassa la definizione, un gradino alla volta: prima la fluidità */
+  var lenti = 0, contati = 0;
+  function misura(ms) {
+    if (ms > 200) return;                       // scheda in secondo piano
+    contati++; if (ms > 26) lenti++;
+    if (contati < 60) return;
+    if (lenti > 30 && DPR > 1.25) { DPR = Math.max(1.25, DPR - .4); ridimensiona(); }
+    contati = lenti = 0;
+  }
+  /* zona del titolo: finché si legge, gli ingredienti dietro al testo restano in penombra */
+  var testo = contenitore.querySelector(".volo__passo--eroe"), zona = null;
+  function misuraZona() {
+    if (!testo) { zona = null; return; }
+    var t = (testo.querySelector("h1") || testo).getBoundingClientRect(), r = tela.getBoundingClientRect(), p = testo.getBoundingClientRect();
+    /* telefono: il testo occupa tutta la larghezza, dall'inizio del titolo in giù */
+    zona = telefono ? { x: 0, y: t.top - r.top - 10, w: W, h: p.bottom - t.top - 40 }
+      : { x: t.left - r.left - 30, y: p.top - r.top, w: Math.min(t.width, W * .5) + 60, h: p.height };
+  }
+  function penombra(x, y) {
+    if (!zona || progressoMorbido > .24) return 1;
+    var fx = Math.max(zona.x - x, 0, x - zona.x - zona.w), fy = Math.max(zona.y - y, 0, y - zona.y - zona.h);
+    var forza = 1 - Math.max(0, progressoMorbido - .16) / .08;                  // quando il titolo se ne va tornano pieni
+    return 1 - (telefono ? .7 : .82) * Math.min(1, forza) * (1 - Math.min(1, Math.sqrt(fx * fx + fy * fy) / (telefono ? 60 : 140)));
+  }
+
   function disegna(adesso) {
+    misura(adesso - ultimo);
     var dt = Math.min(.05, (adesso - ultimo) / 1000); ultimo = adesso;
     if (!pocoMoto) tempo += dt;
     progressoMorbido += (progresso - progressoMorbido) * (pocoMoto ? 1 : Math.min(1, dt * 6));
@@ -282,12 +309,25 @@
       var d = ob.dim * s * ingrandisci;
       if (sx < -d || sx > W + d || sy < -d || sy > H + d) continue;
       // nebbia: più lontano = più scuro e trasparente; troppo vicino = svanisce
-      var a = Math.min(1, (2400 - dzz) / 900) * Math.min(1, (dzz - 40) / 160);
+      var a = Math.min(1, (2400 - dzz) / 900) * Math.min(1, (dzz - 40) / 160) * penombra(sx, sy);
+      // mai sgranati: chi si avvicina oltre la propria definizione svanisce
+      var grana = d * DPR / (ob.img.naturalWidth || ob.img.width);
+      if (grana > 1.05) a *= Math.max(0, 1 - (grana - 1.05) / .45);
+      // gli ingredienti disegnati restano di contorno: da vicino lasciano la scena agli spicchi veri
+      if (!ob.img.__vero) { var g = d / (Math.min(W, H) * .22); if (g > 1) a *= Math.max(0, 1 - (g - 1) / .5); }
+      if (a < .01) continue;
       ctx.save();
       ctx.globalAlpha = Math.max(0, a);
       ctx.translate(sx, sy);
       ctx.rotate(ob.rot + tempo * ob.vRot);
       // rotazione sull'asse verticale: l'ingrediente "si gira" mostrando il profilo
+      if (ob.img.__vero) {
+        // lo spicchio dondola nello spazio e mostra lo spessore: prima il bordo, poi la foto davanti
+        var ang = Math.sin(ob.giro + tempo * ob.vGiro) * .95, stretto = Math.cos(ang), lato = Math.sin(ang) * d * .055, bordo = SPESSORE[ob.img.src], n = d * DPR > 500 ? 9 : 5;
+        for (var q = n; q > 0; q--) ctx.drawImage(bordo, -d * stretto / 2 - lato * q / n, -d / 2 + d * .012 * q / n, d * stretto, d);
+        ctx.drawImage(ob.img, -d * stretto / 2, -d / 2, d * stretto, d);
+        ctx.restore(); continue;
+      }
       var giro = Math.cos(ob.giro + tempo * ob.vGiro);
       var sxScala = ob.tipo === "farina" ? 1 : (.25 + .75 * Math.abs(giro));
       ctx.scale(sxScala * (giro < 0 && ob.tipo !== "pomodoro" ? -1 : 1), 1);
@@ -314,7 +354,9 @@
   var inAttesa = false;
   function richiedi() { if (!inAttesa) { inAttesa = true; requestAnimationFrame(function (t) { inAttesa = false; disegna(t); }); } }
   richiedi();
-  window.addEventListener("load", function () { ridimensiona(); richiedi(); });
+  window.addEventListener("load", function () { ridimensiona(); misuraZona(); richiedi(); });
+  window.addEventListener("resize", misuraZona);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(misuraZona);
   if (pocoMoto) window.addEventListener("scroll", richiedi, { passive: true });
 
   window.PIZZA_LAMPO_SCENA = { oggetti: oggetti }; // utile per i test

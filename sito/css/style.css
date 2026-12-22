@@ -1426,3 +1426,59 @@ details summary { cursor: pointer; font-weight: 800; }
 }
 .area .area__sezione { margin-top: 2.2rem; }
 .area .area__sezione > h3 { margin-bottom: .9rem; }
+
+/* ---------- 24. HOME: titolo 3D e foto vere nelle classiche (v23) ---------- */
+.con-3d { perspective: 1100px; perspective-origin: 40% 50%; }
+.volo__titolo.con-3d, .volo .t3d, .volo .t3d span { text-shadow: none; }
+.t3d {
+  display: block; position: relative; transform-style: preserve-3d; transform-origin: 35% 50%;
+  transform: rotateX(calc(5deg + var(--rx, 0deg))) rotateY(calc(9deg + var(--ry, 0deg)));
+  transition: transform .5s ease-out; --passo-3d: 2px;
+}
+.volo__parola .t3d { transform-origin: 50% 50%; transform: rotateX(calc(10deg + var(--rx, 0deg))) rotateY(var(--ry, 0deg)); --passo-3d: 4px; }
+.t3d__fronte { display: block; position: relative; }
+.volo .t3d__strato { position: absolute; inset: 0; display: block; user-select: none; pointer-events: none; transform: translateZ(0); transition: transform 1.1s cubic-bezier(.2, .9, .25, 1.15); }
+.t3d-pronto .t3d__strato { transform: translateZ(calc(var(--i) * var(--passo-3d) * -1)); }
+/* fianchi color crosta: chiari vicino alla lettera, scuri in fondo */
+.volo .t3d__strato, .volo .t3d__strato span { color: #6A3413; }
+.volo .t3d__strato .volo__accento, .volo .volo__parola--rossa .t3d__strato { color: #6E1A0C; }
+@supports (color: color-mix(in srgb, red, blue)) {
+  .volo .t3d__strato, .volo .t3d__strato span { color: color-mix(in srgb, #A85F1E, #240D06 calc(var(--buio) * 100%)); }
+  .volo .t3d__strato .volo__accento, .volo .volo__parola--rossa .t3d__strato { color: color-mix(in srgb, #A32A12, #2A0805 calc(var(--buio) * 100%)); }
+}
+.volo .t3d__strato:last-child { filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .55)); }
+/* lato davanti: luce dall'alto e un lampo che attraversa la scritta */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .volo__titolo .t3d__fronte > span, .volo__parola .t3d__fronte {
+    --alto: #FFFFFF; --basso: #F4D8A8;
+    background: linear-gradient(105deg, transparent 44%, #fff 50%, transparent 56%) 130% 0 / 260% 100% no-repeat, linear-gradient(180deg, var(--alto) 20%, var(--basso) 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .volo__titolo .t3d__fronte > .volo__accento, .volo__parola--rossa .t3d__fronte { --alto: #FFC56B; --basso: #EE7F1D; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .volo__passo.attivo .t3d { animation: dondola 7s ease-in-out infinite alternate; }
+  .volo__passo.attivo .t3d__fronte > span, .volo__parola.attivo .t3d__fronte { animation: lampo-scritta 6s 1s ease-in-out infinite; }
+}
+@keyframes dondola { from { rotate: y -5deg; } to { rotate: y 4deg; } }
+@keyframes lampo-scritta { 0% { background-position: 130% 0, 0 0; } 22%, 100% { background-position: -60% 0, 0 0; } }
+@media (max-width: 760px) {
+  .con-3d { perspective: 700px; }
+  .t3d { --passo-3d: 1.4px; }
+  .volo__parola .t3d { --passo-3d: 3px; }
+}
+@media (forced-colors: active) { .t3d__strato { display: none !important; } .t3d__fronte, .t3d__fronte > span { color: CanvasText !important; -webkit-text-fill-color: CanvasText !important; background: none !important; } }
+@media (prefers-reduced-motion: reduce) { .t3d, .t3d__strato { transition: none !important; } }
+
+.carta-orizz__img { position: relative; aspect-ratio: 1; }
+.carta-orizz__img canvas { position: absolute; inset: -4%; width: 108%; height: 108%; opacity: 0; transition: transform 1s var(--curva); }
+.carta-orizz__img.con-foto canvas { opacity: 1; }
+.carta-orizz__img.con-foto svg { visibility: hidden; }
+.carta-orizz:hover .carta-orizz__img canvas { transform: rotate(35deg) scale(1.05); }
+.orizzontale__sotto small { white-space: nowrap; opacity: .85; }
+@media (max-width: 760px) and (min-height: 700px) {
+  .volo__titolo.volo__titolo--lungo { font-size: clamp(2.8rem, 14.4vw, 4.8rem); max-width: 5.95em; }
+}
+@media (max-width: 760px) and (max-height: 760px) { .volo__scorri { display: none; } }
+@media (max-width: 359px) { .volo .occhiello { font-size: .72rem; letter-spacing: .12em; white-space: nowrap; } }
