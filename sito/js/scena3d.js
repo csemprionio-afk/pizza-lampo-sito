@@ -194,6 +194,7 @@
     var t = scegliTipo();
     var z = 150 + Math.pow(Math.random(), 1.25) * IMPOSTAZIONI.profondita;
     // distribuiti attorno al centro (il rapporto larghezza/altezza viene applicato al disegno)
+    if (t[0] === "spicchio") z = Math.max(z, 900);      // all'inizio nessuno spicchio a metà svanimento davanti agli occhi
     var ang = Math.random() * Math.PI * 2, dist = casuale(140, 720);
     oggetti.push({
       tipo: t[0], img: SPRITE[t[0]][i % SPRITE[t[0]].length], dim: t[2] * casuale(.75, 1.3),
@@ -206,7 +207,7 @@
   // uno spicchio "protagonista" al centro, davanti alla telecamera
   var protagonista = telefono
     ? { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 285, x: 95, y: 470, z: 520, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 }
-    : { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 330, x: 190, y: 30, z: 600, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 };
+    : { tipo: "spicchio", img: SPRITE.spicchio[0], dim: 330, x: 145, y: 30, z: 600, rot: -.6, vRot: .12, giro: 0, vGiro: .35, fase: 0 };
   oggetti.push(protagonista);
 
   /* ---------- Dimensioni e scorrimento ---------- */
@@ -278,6 +279,7 @@
     return 1 - (telefono ? .7 : .82) * Math.min(1, forza) * (1 - Math.min(1, Math.sqrt(fx * fx + fy * fy) / (telefono ? 60 : 140)));
   }
 
+  var appoggio = nuovaTela(2, 2);
   function disegna(adesso) {
     misura(adesso - ultimo);
     var dt = Math.min(.05, (adesso - ultimo) / 1000); ultimo = adesso;
@@ -324,8 +326,16 @@
       if (ob.img.__vero) {
         // lo spicchio dondola nello spazio e mostra lo spessore: prima il bordo, poi la foto davanti
         var ang = Math.sin(ob.giro + tempo * ob.vGiro) * .95, stretto = Math.cos(ang), lato = Math.sin(ang) * d * .055, bordo = SPESSORE[ob.img.src], n = d * DPR > 500 ? 9 : 5;
-        for (var q = n; q > 0; q--) ctx.drawImage(bordo, -d * stretto / 2 - lato * q / n, -d / 2 + d * .012 * q / n, d * stretto, d);
-        ctx.drawImage(ob.img, -d * stretto / 2, -d / 2, d * stretto, d);
+        /* se è in trasparenza si compone prima a parte e poi si sfuma tutto insieme: se no i bordi si sommano e diventa una sagoma marrone */
+        var g2 = ctx, m = d * .08, lungo = Math.ceil((d + 2 * m) * DPR), sfuma = a < .985;
+        if (sfuma) {
+          if (appoggio.width < lungo) appoggio.width = appoggio.height = lungo;
+          g2 = appoggio.getContext("2d"); g2.setTransform(1, 0, 0, 1, 0, 0); g2.clearRect(0, 0, lungo, lungo);
+          g2.imageSmoothingQuality = "high"; g2.setTransform(DPR, 0, 0, DPR, lungo / 2, lungo / 2);
+        }
+        for (var q = n; q > 0; q--) g2.drawImage(bordo, -d * stretto / 2 - lato * q / n, -d / 2 + d * .012 * q / n, d * stretto, d);
+        g2.drawImage(ob.img, -d * stretto / 2, -d / 2, d * stretto, d);
+        if (sfuma) ctx.drawImage(appoggio, 0, 0, lungo, lungo, -lungo / DPR / 2, -lungo / DPR / 2, lungo / DPR, lungo / DPR);
         ctx.restore(); continue;
       }
       var giro = Math.cos(ob.giro + tempo * ob.vGiro);
