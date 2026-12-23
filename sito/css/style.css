@@ -1515,3 +1515,142 @@ details summary { cursor: pointer; font-weight: 800; }
   .quando__testo p { font-size: .98rem; }
   .quando__linea li { font-size: .8rem; }
 }
+
+/* =========================================================
+   v28 – PALCO, COMPONI, FIRMA (home)
+   ========================================================= */
+.palco { --fondo: var(--rosso); --scritta: var(--crema); --testo: var(--crema); --tasto: var(--crema); --tasto-testo: var(--marrone); --px: 0; --py: 0; position: relative; height: 100vh; height: 100svh; min-height: 600px; max-height: 1100px; overflow: hidden; background: var(--fondo); color: var(--testo); transition: background-color .9s cubic-bezier(.6,0,.2,1), color .6s; isolation: isolate; }
+.palco[data-tinta="arancio"], .quadro[data-tinta="arancio"] { --fondo: var(--arancio); --scritta: var(--marrone); --testo: var(--marrone); --tasto: var(--marrone); --tasto-testo: var(--crema); }
+.palco[data-tinta="oliva"], .quadro[data-tinta="oliva"] { --fondo: var(--oliva); --scritta: var(--arancio); --testo: var(--crema); --tasto: var(--arancio); --tasto-testo: var(--marrone); }
+.palco[data-tinta="crema"], .quadro[data-tinta="crema"] { --fondo: var(--crema); --scritta: var(--rosso); --testo: var(--marrone); --tasto: var(--rosso); --tasto-testo: var(--bianco); }
+.palco[data-tinta="notte"], .quadro[data-tinta="notte"] { --fondo: var(--notte); --scritta: var(--rosso); --testo: var(--crema); --tasto: var(--arancio); --tasto-testo: var(--marrone); }
+.palco[data-tinta="rosso"], .quadro[data-tinta="rosso"] { --fondo: var(--rosso); --scritta: var(--crema); --testo: var(--crema); --tasto: var(--crema); --tasto-testo: var(--marrone); }
+.palco__h1 { position: absolute; z-index: 5; left: clamp(1.1rem, 4vw, 3.5rem); bottom: 13.6rem; width: min(17rem, 60vw); margin: 0; font-family: var(--font-testo); font-weight: 700; font-size: 1rem; line-height: 1.35; letter-spacing: 0; text-transform: none; }
+.palco__quadri, .quadro { position: absolute; inset: 0; }
+.palco__quadri { touch-action: pan-y; }
+.quadro { color: var(--testo); }
+.quadro[hidden] { display: none; }
+.quadro__nome { position: absolute; z-index: 1; left: 0; right: 0; top: clamp(4.6rem, 11vh, 7rem); margin: 0; text-align: center; white-space: nowrap; overflow: hidden; font-family: var(--font-titoli); font-size: var(--corpo, 20vw); line-height: 1.02; text-transform: uppercase; color: var(--scritta); padding-top: .04em; }
+.quadro__nome span { display: inline-block; white-space: pre; }
+.quadro__pizza { position: absolute; z-index: 2; left: 50%; top: 59%; width: min(46vw, 66vh); aspect-ratio: 1; translate: -50% -50%; }
+/* ombra disegnata una volta sola: la pizza gira senza far lavorare il telefono */
+.quadro__pizza::before { content: ""; position: absolute; inset: -4% -6% -13%; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 8, 6, .62) 78%, rgba(20, 8, 6, .28) 88%, rgba(20, 8, 6, 0)); }
+.palco__pizza { position: relative; will-change: transform; width: 100%; height: 100%; display: block; animation: gira-piano 110s linear infinite; -webkit-user-select: none; user-select: none; }
+.palco__pizza--tonda { object-fit: cover; clip-path: circle(48.4%); }
+.quadro__volanti { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.palco__ing { position: absolute; left: var(--x); top: var(--y); width: calc(var(--l) * 1vmin); height: auto; margin: calc(var(--l) * -.5vmin) 0 0 calc(var(--l) * -.5vmin); translate: calc(var(--px) * var(--z) * -26px) calc(var(--py) * var(--z) * -20px); rotate: var(--r); animation: galleggia var(--t) ease-in-out calc(var(--i) * -1.7s) infinite alternate; filter: drop-shadow(0 1.4vmin 1.1vmin rgba(20, 8, 6, .3)); }
+.quadro__scheda { position: absolute; z-index: 4; left: clamp(1.1rem, 4vw, 3.5rem); bottom: 2.2rem; width: min(21rem, 27vw); }
+.quadro__titolo { margin: 0 0 .3rem; font-size: 1.7rem; line-height: 1.1; color: inherit; }
+.quadro__scheda p { margin: 0 0 .9rem; line-height: 1.45; max-width: 34ch; }
+.quadro__compra { display: flex; align-items: center; gap: 1rem; }
+.quadro__compra strong { font-family: var(--font-titoli); font-weight: 400; font-size: 2rem; white-space: nowrap; }
+.palco__tasto { min-height: 48px; padding: .7rem 1.5rem; border: 0; border-radius: var(--raggio-pillola); background: var(--tasto, var(--arancio)); color: var(--tasto-testo, var(--marrone)); font: 800 1rem/1 var(--font-testo); cursor: pointer; transition: transform .2s var(--curva), background-color .5s, color .5s; }
+.palco__tasto:hover { transform: scale(1.05); } .palco__tasto:active { transform: scale(.97); } .palco__tasto:disabled { opacity: .6; cursor: default; transform: none; }
+.palco__vivo { position: absolute; z-index: 5; right: clamp(1.1rem, 4vw, 3.5rem); bottom: 6.4rem; display: grid; justify-items: end; gap: .55rem; }
+.palco__vivo .stato { color: inherit; background: none; border: 0; padding: 0; } .palco__vivo .pill-forno { text-decoration: none; }
+.palco__vivo .stato::before { outline: 2px solid currentColor; outline-offset: 2px; }
+.palco__elenco { position: absolute; z-index: 5; right: clamp(1.1rem, 4vw, 3.5rem); top: 49%; display: grid; justify-items: end; gap: 0; }
+.palco__elenco.molti { display: none; }
+.palco__elenco button { background: none; border: 0; color: inherit; font: 600 .98rem/1.2 var(--font-testo); padding: .45rem 0; cursor: pointer; opacity: .78; display: flex; align-items: center; gap: .6rem; }
+.palco__elenco button::after { content: ""; width: 0; height: 3px; background: currentColor; transition: width .4s var(--curva); }
+.palco__elenco button:hover, .palco__elenco [aria-current] { opacity: 1; } .palco__elenco [aria-current]::after { width: 34px; }
+.palco__comandi { position: absolute; z-index: 5; right: clamp(1.1rem, 4vw, 3.5rem); bottom: 2.2rem; display: flex; gap: .5rem; }
+.palco__comandi button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid currentColor; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.palco__comandi button:hover { background: var(--tasto); color: var(--tasto-testo); border-color: var(--tasto); }
+.palco__comandi svg { width: 20px; height: 20px; } .i-vai, [aria-pressed="true"] .i-pausa { display: none; } [aria-pressed="true"] .i-vai { display: block; }
+.palco :focus-visible, .componi :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.palco.ferma .palco__pizza, .palco.ferma .palco__ing { animation-play-state: paused; }
+.home .palco__comandi button, .home .palco__elenco button { transition: background-color .25s, color .25s, opacity .25s; }
+
+@keyframes gira-piano { to { transform: rotate(360deg); } }
+@keyframes galleggia { from { transform: translateY(-1.1vmin) rotate(-4deg); } to { transform: translateY(1.3vmin) rotate(5deg); } }
+/* cambio di pizza: una rotola via, l'altra arriva rotolando dalla parte opposta */
+@keyframes rotola-via { to { transform: translateX(calc(var(--verso) * -105vw)) rotate(calc(var(--verso) * -300deg)); } }
+@keyframes rotola-qui { from { transform: translateX(calc(var(--verso) * 105vw)) rotate(calc(var(--verso) * 300deg)); } }
+@keyframes nome-via { to { transform: translateY(-112%); } }
+@keyframes nome-qui { from { transform: translateY(112%); } }
+@keyframes ing-via { to { transform: translate(var(--fx), var(--fy)) rotate(80deg); opacity: 0; } }
+@keyframes ing-qui { from { transform: translate(var(--fx), var(--fy)) rotate(-140deg); } }
+@keyframes scheda-qui { from { opacity: 0; } }
+.esce .quadro__pizza { animation: rotola-via .85s cubic-bezier(.6,0,.75,.35) both; } .entra .quadro__pizza { animation: rotola-qui 1.05s cubic-bezier(.18,.75,.25,1.04) .08s both; }
+.esce .quadro__nome span { animation: nome-via .45s cubic-bezier(.6,0,.8,.3) both; } .entra .quadro__nome span { animation: nome-qui .7s cubic-bezier(.16,.9,.25,1) .4s both; }
+.esce .palco__ing { animation: ing-via .6s ease-in both; } .entra .palco__ing { animation: ing-qui .9s cubic-bezier(.16,.9,.25,1) calc(.28s + var(--i) * 45ms) both; }
+.esce .quadro__scheda { opacity: 0; } .entra .quadro__scheda { animation: scheda-qui .5s .55s both; }
+
+@media (max-width: 760px) {
+  .palco { min-height: 620px; max-height: 960px; }
+  .quadro__nome { top: 4.9rem; line-height: .98; } .quadro__nome span { display: block; }
+  .quadro__pizza { width: min(88vw, 45vh); top: 49%; }
+  .palco__ing { left: var(--mx); top: var(--my); width: calc(var(--l) * 1.05vmin); }
+  .palco__h1 { left: 1.1rem; right: auto; width: 11.5rem; bottom: 12rem; font-size: .95rem; line-height: 1.25; }
+  .quadro__scheda { left: 1.1rem; right: 1.1rem; width: auto; bottom: 4.9rem; }
+  .quadro__titolo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .quadro__scheda p { margin-bottom: .7rem; font-size: .97rem; line-height: 1.35; max-width: none; min-height: 2.7em; }
+  .palco__elenco { display: none; }
+  .palco__comandi { right: 1.1rem; bottom: 11.8rem; gap: .4rem; } .palco__comandi button { width: 44px; height: 44px; }
+  .quadro__compra { justify-content: space-between; } .quadro__compra .palco__tasto { flex: 1; max-width: 15rem; }
+  .palco__vivo { left: 1.1rem; right: 1.1rem; bottom: 1.1rem; display: block; } .palco__vivo .stato { display: none; } .palco__vivo .pill-forno { width: 100%; justify-content: center; font-size: .92rem; } .palco__vivo .pill-forno[hidden] { display: none; }
+}
+@media (max-width: 760px) and (max-height: 700px) { .quadro__pizza { width: 40vh; top: 45%; } .palco__h1 { display: none; } }
+@media (min-width: 761px) and (max-width: 1080px) { .quadro__scheda { width: 34vw; } .quadro__pizza { width: min(52vw, 56vh); top: 52%; } }
+
+.componi { background: var(--crema); color: var(--marrone); overflow: hidden; overflow: clip; --tasto: var(--rosso); --tasto-testo: var(--bianco); }
+.componi__dentro { max-width: 1440px; margin: 0 auto; padding: clamp(3.5rem, 9vw, 7rem) clamp(1.1rem, 4vw, 3.5rem); display: grid; gap: 2rem 3rem; }
+.componi h2 { margin: 0 0 1rem; font-size: clamp(3.6rem, 9.5vw, 8.6rem); line-height: .95; color: var(--rosso); }
+.componi__capo > p { max-width: 44ch; font-size: 1.08rem; margin: 0 0 1.4rem; }
+.componi__scelte { display: flex; flex-wrap: wrap; gap: .55rem; }
+.componi__scelte button { display: inline-flex; align-items: center; gap: .55rem; min-height: 50px; padding: .25rem 1rem .25rem .4rem; border: 2px solid var(--marrone); border-radius: var(--raggio-pillola); background: var(--bianco); color: var(--marrone); font: 700 .98rem/1.1 var(--font-testo); cursor: pointer; transition: background-color .2s, border-color .2s; }
+.componi__scelte img { width: 40px; height: 40px; object-fit: contain; } .componi__scelte small { font-weight: 600; font-size: .86rem; color: var(--marrone-chiaro); }
+.componi__scelte [aria-pressed="true"] { background: var(--arancio); border-color: var(--marrone); } .componi__scelte [aria-pressed="true"] small { color: var(--marrone); }
+.componi__fine { margin-top: 1.6rem; display: grid; gap: .9rem; justify-items: start; }
+.componi__totale { margin: 0; display: grid; gap: .1rem; min-height: 5rem; align-content: end; } .componi__totale span { max-width: 42ch; line-height: 1.35; } .componi__totale strong { font-family: var(--font-titoli); font-weight: 400; font-size: 2.6rem; line-height: 1.1; }
+.palco__tasto--grande { min-height: 56px; padding: .9rem 2rem; font-size: 1.08rem; }
+.componi__menu { color: var(--marrone); font-weight: 700; text-underline-offset: 4px; padding: .5rem 0; }
+.componi__piatto { display: grid; place-items: center; }
+.componi__pizza { position: relative; width: min(100%, 620px); aspect-ratio: 1; filter: drop-shadow(0 26px 24px rgba(51, 23, 26, .35)); } .componi__pizza > img { width: 100%; height: 100%; display: block; }
+.componi__strato { position: absolute; inset: 0; transition: opacity .3s, transform .3s; } .componi__strato.via { opacity: 0; transform: scale(1.12); }
+.componi__strato img { position: absolute; left: var(--x); top: var(--y); width: var(--l); height: auto; translate: -50% -50%; rotate: var(--r); filter: drop-shadow(2px 4px 3px rgba(40, 8, 4, .55)); animation: cade .5s cubic-bezier(.3,.7,.3,1.25) calc(var(--i) * 45ms) both; }
+@keyframes cade { from { transform: translateY(-90px) scale(1.9); opacity: 0; } 60% { opacity: 1; } }
+@media (min-width: 900px) { .componi__dentro { grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-items: center; } .componi__pizza { width: min(100%, 680px); } }
+@media (max-width: 899px) {
+  .componi__dentro { display: flex; flex-direction: column; gap: 0; } .componi__testi { display: contents; }
+  .componi__capo { order: 1; } .componi h2 br { display: none; } .componi h2 { font-size: clamp(2.6rem, 14.2vw, 7rem); white-space: nowrap; }
+  .componi__piatto { order: 2; position: sticky; top: 62px; z-index: 2; margin: 0 calc(clamp(1.1rem, 4vw, 3.5rem) * -1); padding: .9rem 0 1.2rem; background: linear-gradient(var(--crema) 93%, rgba(255, 248, 238, 0)); }
+  .componi__pizza { width: min(78vw, 40vh); filter: drop-shadow(0 10px 10px rgba(51, 23, 26, .35)); }
+  .componi__piatto { pointer-events: none; } .componi__scelte { order: 3; } .componi__fine { order: 4; margin-top: 1rem; }
+}
+@media (max-width: 560px) {
+  .componi__scelte { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; } .componi__scelte button { display: grid; grid-template-columns: 38px 1fr; gap: 0 .5rem; align-items: center; text-align: left; min-height: 54px; padding: .3rem .6rem .3rem .4rem; font-size: .93rem; border-radius: 18px; }
+  .componi__scelte img { width: 38px; height: 38px; grid-row: 1 / 3; } .componi__scelte span { align-self: end; } .componi__scelte small { align-self: start; } .componi__scelte span:last-child { grid-row: 1 / 3; align-self: center; }
+  .componi__totale { min-height: 5.4rem; } .componi__fine .palco__tasto { width: 100%; } .componi__fine { justify-items: stretch; }
+}
+@media (max-width: 899px) and (max-height: 700px) { .componi__pizza { width: 32vh; } }
+
+.firma { position: relative; background: var(--notte); color: var(--crema); overflow: hidden; padding-top: clamp(3.5rem, 8vw, 6.5rem); }
+.firma__testi { max-width: 1440px; margin: 0 auto; padding: 0 clamp(1.1rem, 4vw, 3.5rem); display: grid; gap: 1rem 3rem; justify-items: start; }
+.firma h2 { margin: 0; font-size: clamp(3.2rem, 10.5vw, 10rem); line-height: .96; color: var(--arancio); }
+.firma p { margin: 0; max-width: 42ch; font-size: 1.1rem; }
+.firma__foto { display: block; width: 100%; max-width: none; height: auto; margin-top: clamp(1rem, 3vw, 2.5rem); margin-bottom: -7%; transform: translateY(calc(var(--sale, 0) * 16%)) scale(1.05); }
+@media (max-width: 760px) { .firma__foto { width: 150%; margin-left: -25%; margin-bottom: -8%; } }
+
+@media (prefers-reduced-motion: reduce) { .palco, .palco * { animation: none !important; transition: none !important; } .componi__strato img { animation: none; } }
+
+/* il menu in alto segue il colore della pizza */
+@media (min-width: 900px) {
+.home .intestazione:not(.con-ombra) .pulsante { background: var(--crema); color: var(--marrone); box-shadow: none; }
+.home[data-tinta="arancio"] .intestazione:not(.con-ombra) .navigazione > ul a:not([aria-current]), .home[data-tinta="crema"] .intestazione:not(.con-ombra) .navigazione > ul a:not([aria-current]), .home[data-tinta="arancio"] .intestazione:not(.con-ombra) .intestazione__account, .home[data-tinta="crema"] .intestazione:not(.con-ombra) .intestazione__account { color: var(--marrone); }
+.home[data-tinta="arancio"] .intestazione:not(.con-ombra) .pulsante, .home[data-tinta="crema"] .intestazione:not(.con-ombra) .pulsante { background: var(--marrone); color: var(--crema); }
+}
+
+/* con il carrello pieno la barra in basso prende posto: prezzo, tasto e forno salgono sopra */
+.carrello-pieno .barra-mobile { display: none; }
+@media (max-width: 760px) {
+  .carrello-pieno .palco__h1, .carrello-pieno .quadro__scheda, .carrello-pieno .palco__comandi, .carrello-pieno .palco__vivo { transform: translateY(-5.3rem); }
+  .carrello-pieno .quadro__pizza { width: min(78vw, 38vh); top: 43.5%; }
+  .carrello-pieno .quadro__volanti { bottom: 11%; }
+}
+@media (max-width: 760px) and (max-height: 700px) { .quadro__volanti { bottom: 9%; } .carrello-pieno .quadro__pizza { width: 32vh; top: 38%; } .carrello-pieno .quadro__volanti { bottom: 22%; } }
+/* tablet in piedi: gli ingredienti si mettono come sul telefono */
+@media (min-width: 761px) and (orientation: portrait) { .palco__ing { left: var(--mx); top: var(--my); } .quadro__pizza { width: 60vw; top: 49%; } }
+/* telefono coricato */
+@media (min-width: 761px) and (max-height: 560px) { .palco { min-height: 440px; } .quadro__pizza { width: 270px; } .palco__h1, .palco__elenco { display: none; } }

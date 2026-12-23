@@ -125,6 +125,8 @@
     },
     suCambio: function (f) { ascoltatori.push(f); },
     menuVivo: function () { return vivo; },
+    /* ingredienti che la cassa permette di aggiungere: [{ n, p }] */
+    aggiunte: function () { return EXTRA.map(function (e) { return { n: e.n, p: +e.p || 0 }; }); },
     /* menu vero della cassa: prezzi, disponibilità, ingredienti extra e impasti */
     applicaMenu: function (lista, pub) {
       if (!lista || !lista.length) return;
@@ -191,7 +193,7 @@
   function aggiornaBarra() {
     if (!barra) return;
     var n = C.pezzi();
-    barra.classList.toggle("visibile", n > 0);
+    barra.classList.toggle("visibile", n > 0); document.body.classList.toggle("carrello-pieno", n > 0);
     barra.querySelector("[data-pezzi]").textContent = n + (n === 1 ? " prodotto" : " prodotti");
     barra.querySelector("[data-totale]").textContent = F.euro(C.totale());
   }
