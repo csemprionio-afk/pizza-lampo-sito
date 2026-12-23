@@ -42,7 +42,7 @@ BARRA_CARRELLO = f"""
 </div>
 <p class="sr-only" role="status" aria-live="polite" data-annuncio-carrello></p>
 """
-SCRIPT_ORDINI = '<script src="js/firebase-config.js" defer></script>\n<script src="js/forno.js" defer></script>\n<script src="js/servizio.js" defer></script>\n'
+SCRIPT_ORDINI = '<script src="js/firebase-config.js" defer></script>\n<script src="js/motore-forno.js" defer></script>\n<script src="js/forno.js" defer></script>\n<script src="js/servizio.js" defer></script>\n'
 
 # prima pizza della vetrina: la novità con la foto (uguale alla cassa: Speciali Lampo)
 _P0 = {"n": "Lampo d'oro", "p": 10, "i": "datterino giallo, fiordilatte, speck, pomodorini, rucola, parmigiano, melograno", "a": [1, 7]}

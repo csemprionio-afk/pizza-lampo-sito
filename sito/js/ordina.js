@@ -97,7 +97,7 @@
       lista.map(function (o) {
         var etich = !o.ok ? "Pieno" : o.livello === "quasi" ? "Ultimi posti" : "Libero";
         return '<button type="button" class="ora ora--' + o.livello + (oraScelta === o.t ? " scelta" : "") + (primo && o.t === primo.t ? " ora--consigliata" : "") + '" data-t="' + o.t + '"' + (o.ok ? "" : " disabled") +
-          ' aria-pressed="' + (oraScelta === o.t) + '" aria-label="Ritiro alle ' + o.ora + ", " + etich + '">' + o.ora + '<i class="ora__barra" data-occ="' + (o.ok ? Math.min(100, Math.round(o.liberi / 12 * 100)) : 100) + '"></i>' + (o.livello === "libero" && o.ok ? "" : "<small>" + (o.ok ? "Ultimi" : "Pieno") + "</small>") + "</button>";
+          ' aria-pressed="' + (oraScelta === o.t) + '" aria-label="Ritiro alle ' + o.ora + ", " + etich + '">' + o.ora + '<i class="ora__barra" data-occ="' + (o.ok ? Math.min(100, Math.round(o.liberi / (o.cap || 12) * 100)) : 100) + '"></i>' + (o.livello === "libero" && o.ok ? "" : "<small>" + (o.ok ? "Ultimi" : "Pieno") + "</small>") + "</button>";
       }).join("") + '<p class="legenda"><span class="l-libero"></span>libero <span class="l-quasi"></span>ultimi posti <span class="l-pieno"></span>pieno</p>');
     if (nuovo) {
       box.querySelectorAll(".ora__barra").forEach(function (i) { i.style.setProperty("--occ", i.getAttribute("data-occ") + "%"); });

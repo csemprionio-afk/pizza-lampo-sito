@@ -101,7 +101,7 @@
     pezzi: function () { return C.righe().reduce(function (s, r) { return s + r.q; }, 0); },
     prezzoUnita: prezzoUnita,
     prezzoRiga: function (r) { return prezzoUnita(r) * r.q; },
-    bisogno: function () { return F.bisogno(C.righe(), C.categoria); },
+    bisogno: function () { return F.bisogno(C.righe(), C.categoria, voce); },
     modifiche: function (r) {
       var out = [];
       (r.k || []).forEach(function (k) { var d = dieta(k); out.push(d ? d.n : k); });

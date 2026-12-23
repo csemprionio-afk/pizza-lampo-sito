@@ -194,7 +194,7 @@
       function giro() {
         fetch("/api/sito", { cache: "no-store" }).then(function (r) { var h = Date.parse(r.headers.get("date") || ""); if (h && window.PL_FORNO && PL_FORNO.tara) PL_FORNO.tara(h); return r.ok ? r.json() : ultimo === undefined ? null : ultimo; })
           .catch(function () { return ultimo === undefined ? null : ultimo; })
-          .then(function (d) { if (fermo) return; ultimo = d; cb(d); clearTimeout(t); t = setTimeout(giro, document.hidden ? 60000 : 10000); });
+          .then(function (d) { if (fermo) return; ultimo = d; cb(d); clearTimeout(t); t = setTimeout(giro, document.hidden ? 60000 : document.querySelector("[data-orari]") ? 5000 : 10000); });
       }
       /* quando il cliente torna sulla pagina, il forno si rilegge subito */
       function torna() { if (!document.hidden && !fermo) { clearTimeout(t); giro(); } }

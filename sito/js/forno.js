@@ -1,8 +1,9 @@
 /* =========================================================
    PIZZA LAMPO – Orari di ritiro dal forno (lato sito)
-   Gli orari liberi NON si calcolano qui: li pubblica la cassa (pub/sito)
-   con la sua Linea del forno. Qui si confrontano con il carrello.
-   Ogni fascia pubblicata: [ora di ritiro, pizze tonde che ci stanno, famiglia sì/no, metro sì/no]
+   La cassa pubblica (pub/sito) lo stato vero di ogni fascia del forno: squadra, forno e friggitrice, usati e capacità.
+   Qui si prova il carrello con lo STESSO motore della cassa (motore-forno.js, copia identica): stessa risposta, sempre.
+   Il motore si controlla da solo con i numeri della cassa (n, f, m di ogni fascia): se non tornano, o se la cassa
+   è una versione vecchia, si usa il riassunto [ora di ritiro, tonde che ci stanno, famiglia sì/no, metro sì/no].
    ========================================================= */
 (function () {
   "use strict";
@@ -35,7 +36,36 @@
   function posti(b) { return b.tonde + 2 * b.fam + 3 * b.metro + 2 * (b.focu || 0); }
   var ANTICIPO = 20;   // minuti tra l'ordine e il ritiro: lo stesso della cassa
 
+  /* ---------- Motore della cassa ---------- */
+  var FN = window.PLForno, UNA = [{ name: "__tonda__", q: 1, g: "pizze" }];
+  var motPub = null, motOk = false, indice = null;
+  function tonde(q) { return [{ name: "__tonda__", q: q, g: "pizze" }]; }
+  function base(pub, g, ora) {
+    var sl = (g.g || []).map(function (x) { return { t0: x.a, t1: x.b, w: x.w, o: x.o, f: x.f, capW: x.x, capO: x.y, capF: x.z, metros: [], orders: [] }; });
+    var cur = 0; while (cur < sl.length && sl[cur].t1 <= ora) cur++;
+    return { slots: sl, cur: cur, cfg: pub.fn, now: ora, delay: 0, busy: 0 };
+  }
+  /* i dati nuovi si accettano solo se il motore, qui, ritrova esattamente i numeri calcolati dalla cassa */
+  function motore(pub) {
+    if (pub === motPub) return motOk;
+    motPub = pub; motOk = false; indice = null;
+    try {
+      if (!FN || !pub || !pub.fn || !pub.giorni) return false;
+      indice = new Map(); (pub.menu || []).forEach(function (m) { indice.set(String(m.n).toLowerCase(), { name: m.n, cat: m.c, shape: m.sh, half: m.h, ing: m.i, u: m.u, fp: m.fp, fm: m.fm }); });
+      motOk = pub.giorni.every(function (g) {
+        if (!g.g) return false;
+        var b = base(pub, g, pub.at), si = function (it, j) { return FN.fitAt(b, it, indice, j) === "verde"; };
+        return (g.s || []).every(function (x) {
+          var j = b.slots.findIndex(function (s) { return s.t1 === x.t; }); if (j < 0) return false;
+          return (!x.n || si(tonde(x.n), j)) && (x.n >= 30 || !si(tonde(x.n + 1), j)) && si([{ name: "Pizza famiglia", q: 1, g: "pizze" }], j) === !!x.f && si([{ name: "Pizza al metro", q: 1, g: "pizze" }], j) === !!x.m;
+        });
+      });
+    } catch (e) { motOk = false; }
+    return motOk;
+  }
+
   window.PL_FORNO = {
+    motoreOk: function (pub) { return motore(pub); },
     ora: ora,
     adesso: adesso,
     durata: durata,
@@ -46,8 +76,16 @@
     /* la cassa è accesa e accetta ordini? */
     attivo: function (pub) { return !!(pub && pub.aperto && pub.at && adesso() - pub.at < MAX_VECCHIO && pub.giorni && pub.giorni.length); },
     /* cosa serve al forno per questo carrello */
-    bisogno: function (righe, categoriaDi) {
+    bisogno: function (righe, categoriaDi, voceDi) {
       var b = { tonde: 0, fam: 0, metro: 0, focu: 0 }, forno = window.PIZZA_LAMPO_MENU.forno;
+      /* le stesse righe che la cassa scrive nell'ordine: anche i fritti e gli ingredienti fritti contano */
+      if (voceDi) b.righe = righe.map(function (r) {
+        var v = voceDi(r.n) || {}, i = { name: v.n || r.n, q: r.q, g: v.k === "fritto" ? "fritti" : v.k === "bevanda" ? "bevande" : "pizze" };
+        if (r.t && r.t.length) i.tolti = r.t; if (r.e && r.e.length) i.extra = r.e.map(function (n) { return { n: n }; });
+        if (v.i && v.k === "pizza") i.ing = v.i;
+        if (r.gusti && r.gusti.length) i.gIng = r.gusti.map(function (n) { return { n: n, ing: (voceDi(n) || {}).i || "" }; });
+        return i;
+      });
       righe.forEach(function (r) {
         var c = categoriaDi(r.n); if (forno.indexOf(c) === -1) return;
         if (/al metro|\bmetro\b/i.test(r.n)) b.metro += r.q;
@@ -72,12 +110,20 @@
         /* solo gli orari di ritiro del locale (dati.js → ritiro); se è null decide solo la cassa */
         var R = (window.PIZZA_LAMPO || {}).ritiro;
         if (R) s = s.filter(function (x) { var t = roma(x[0]), mm = t.hh * 60 + t.mm; return mm >= minuti(R[0]) && mm <= minuti(R[1]); });
-        return { d: g.d, s: s, etichetta: diff === 0 ? "Oggi" : diff === 1 ? "Domani" : NOMI_GIORNI[(giornoN(g.d) + 4) % 7], sotto: d.g + " " + MESI[d.m - 1], diff: diff };
+        return { d: g.d, s: s, pub: pub, g: g.g, etichetta: diff === 0 ? "Oggi" : diff === 1 ? "Domani" : NOMI_GIORNI[(giornoN(g.d) + 4) % 7], sotto: d.g + " " + MESI[d.m - 1], diff: diff };
       }).filter(function (g) { return g.diff >= 0; });
     },
     /* orari di un giorno per questo carrello */
     orari: function (giorno, b) {
       var limite = adesso() + ANTICIPO * 60000, serve = posti(b), tutte = giorno.s;
+      if (giorno.pub && motore(giorno.pub)) {
+        var B = base(giorno.pub, giorno, adesso()), it = b.righe && b.righe.length ? b.righe : UNA;
+        return tutte.map(function (s) {
+          var j = B.slots.findIndex(function (x) { return x.t1 === s[0]; }); if (j < B.cur || s[0] < limite) return null;
+          var ok = FN.fitAt(B, it, indice, j) === "verde";
+          return { t: s[0], ora: ora(s[0]), liberi: s[1], cap: B.slots[j].capW || 12, ok: ok, livello: !ok ? "pieno" : FN.fitAt(B, it.concat(tonde(3)), indice, j) !== "verde" ? "quasi" : "libero" };
+        }).filter(Boolean);
+      }
       return tutte.map(function (s, i) {
         /* due pizze al metro non entrano nella stessa fascia: una si cuoce prima. Serve posto anche nella fascia precedente */
         var p = tutte[i - 1], dueMetro = b.metro < 2 || (b.metro === 2 && p && p[3] && s[1] >= serve + 2 && (s[1] - p[1] >= 6 || p[1] >= 24));
@@ -98,7 +144,7 @@
         return { fase: "dopo", titolo: "Per stasera abbiamo chiuso", testo: "Dal sito si ordina di nuovo domani dalle " + f.da + "." };
       }
       if (!S.attivo(pub)) return { fase: "spento", titolo: "Ordini dal sito in pausa", testo: "La pizzeria adesso non riceve ordini dal sito. Questa pagina si aggiorna da sola." };
-      b = b || { tonde: 1, fam: 0, metro: 0, focu: 0 }; if (!posti(b)) b = { tonde: 1, fam: 0, metro: 0, focu: 0 };
+      if (!b || !(posti(b) || (b.righe && b.righe.length))) b = { tonde: 1, fam: 0, metro: 0, focu: 0 };
       var giorni = S.giorni(pub), r = null, oggi = giorni.filter(function (x) { return x.diff === 0; })[0];
       giorni.some(function (x) { var o = S.orari(x, b).filter(function (y) { return y.ok; })[0]; if (o) r = { g: x, o: o }; return !!o; });
       var resta = oggi ? S.orari(oggi, b) : [], ultimo = resta.length ? resta[resta.length - 1].t - ANTICIPO * 60000 : 0;
