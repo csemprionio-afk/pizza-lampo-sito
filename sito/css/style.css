@@ -1567,8 +1567,8 @@ details summary { cursor: pointer; font-weight: 800; }
 /* cambio di pizza: una rotola via, l'altra arriva rotolando dalla parte opposta */
 @keyframes rotola-via { to { transform: translateX(calc(var(--verso) * -105vw)) rotate(calc(var(--verso) * -300deg)); } }
 @keyframes rotola-qui { from { transform: translateX(calc(var(--verso) * 105vw)) rotate(calc(var(--verso) * 300deg)); } }
-@keyframes nome-via { to { transform: translateY(-112%); } }
-@keyframes nome-qui { from { transform: translateY(112%); } }
+@keyframes nome-via { to { transform: translateY(-235%); } }
+@keyframes nome-qui { from { transform: translateY(235%); } }
 @keyframes ing-via { to { transform: translate(var(--fx), var(--fy)) rotate(80deg); opacity: 0; } }
 @keyframes ing-qui { from { transform: translate(var(--fx), var(--fy)) rotate(-140deg); } }
 @keyframes scheda-qui { from { opacity: 0; } }
