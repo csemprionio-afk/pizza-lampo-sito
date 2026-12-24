@@ -1657,3 +1657,16 @@ details summary { cursor: pointer; font-weight: 800; }
 @media (min-width: 761px) and (orientation: portrait) { .palco__ing { left: var(--mx); top: var(--my); } .quadro__pizza { width: 60vw; top: 49%; } }
 /* telefono coricato */
 @media (min-width: 761px) and (max-height: 560px) { .palco { min-height: 440px; } .quadro__pizza { width: 270px; } .palco__h1, .palco__elenco { display: none; } }
+
+/* =========================================================
+   v30 – MENU: un'immagine per ogni prodotto
+   ========================================================= */
+.voce { grid-template-columns: auto 1fr auto; grid-template-areas: "foto info info" "foto prezzo azione"; gap: .5rem .9rem; padding: .85rem .9rem .85rem .8rem; }
+.voce__foto { grid-area: foto; width: 96px; height: 96px; display: block; align-self: start; }
+.voce__foto canvas, .voce__foto img { width: 96px; height: 96px; display: block; object-fit: contain; }
+.voce__foto .voce__foto-tonda { object-fit: cover; border-radius: 50%; }
+.voce__foto .voce__foto-quadra { object-fit: cover; border-radius: 18px; }
+.voce__foto--no { display: none; }
+.voce__prezzo { justify-self: start; align-self: center; padding-top: 0; }
+.voce .pulsante-aggiungi { align-self: center; }
+@media (max-width: 380px) { .voce { gap: .5rem .7rem; } .voce__foto, .voce__foto canvas, .voce__foto img { width: 80px; height: 80px; } }

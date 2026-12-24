@@ -47,7 +47,7 @@
     $("[data-vt-pos]").textContent = due(stato.i + 1) + " / " + due(l.length);
     $("[data-vt-nome]").textContent = v.n;
     $("[data-vt-ing]").textContent = v.i || "";
-    var nota = $("[data-vt-nota]"); if (nota) nota.textContent = P.fotoDi(v.n) ? "Immagine illustrativa" : "Disegno illustrativo";
+    var nota = $("[data-vt-nota]"); if (nota) nota.textContent = P.fotoDi(v.n) || (P.composta && P.composta(v)) ? "Immagine illustrativa" : "Disegno illustrativo";
     $("[data-vt-all]").textContent = "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).filter(Boolean).join(", ") || "nessuno dei 14 principali");
     prezzi(v);
   }
@@ -161,7 +161,7 @@
 
   /* v19: le foto delle pizze messe nella cassa. Se non arrivano, restano i disegni (nessun errore). */
   if (P.impostaFotoCassa && window.fetch) {
-    fetch("/api/foto-pizze", { headers: { "Accept": "application/json" } })
+    window.PL_FOTO_CASSA = fetch("/api/foto-pizze", { headers: { "Accept": "application/json" } })
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (l) {
         if (!Array.isArray(l) || !P.impostaFotoCassa(l)) return;

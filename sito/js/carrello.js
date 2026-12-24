@@ -155,9 +155,9 @@
   function testoAllergeni(v) { return "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).join(", ") || "nessuno dei 14 principali"); }
   function liVoce(v) {
     var li = document.createElement("li"); li.className = "voce"; li.setAttribute("data-testo", norm(v.n + " " + (v.i || "")));
-    li.innerHTML = '<div class="voce__info"><span class="voce__nome"></span><span class="voce__ingredienti"></span><span class="voce__allergeni"></span></div><span class="voce__prezzo"></span>' +
+    li.innerHTML = '<span class="voce__foto" aria-hidden="true"></span><div class="voce__info"><span class="voce__nome"></span><span class="voce__ingredienti"></span><span class="voce__allergeni"></span></div><span class="voce__prezzo"></span>' +
       '<button class="pulsante-aggiungi" type="button">' + I_PIU + '</button>';
-    li.querySelector(".voce__nome").textContent = v.n;
+    li.querySelector(".voce__nome").textContent = v.n; li.querySelector(".voce__foto").setAttribute("data-foto-voce", v.n);
     li.querySelector(".voce__ingredienti").textContent = v.i || "";
     li.querySelector(".voce__allergeni").textContent = testoAllergeni(v);
     var b = li.querySelector("button"); b.setAttribute("data-aggiungi", v.n); b.setAttribute("aria-label", "Aggiungi " + v.n + " al carrello"); collega(b);

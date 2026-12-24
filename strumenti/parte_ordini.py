@@ -15,6 +15,7 @@ def voce_menu(v):
     testo = (nome + " " + ing).lower().replace('"', "").replace("’", "'")
     attr = nome.replace('"', "&quot;")
     return f"""        <li class="voce" data-testo="{testo}">
+          <span class="voce__foto" data-foto-voce="{attr}" aria-hidden="true"></span>
           <div class="voce__info">
             <span class="voce__nome">{nome}</span>
             <span class="voce__ingredienti">{ing}</span>
@@ -122,7 +123,7 @@ menu = testa("Menu – Pizza Lampo Terni | Ordina online pizze da asporto",
     </div>
   </form>
 </dialog>
-{BARRA_CARRELLO}""" + PIEDE.replace('<script src="js/main.js" defer></script>', '<script src="js/main.js" defer></script>\n<script src="js/menu-dati.js" defer></script>\n' + SCRIPT_ORDINI + '<script src="js/carrello.js" defer></script>\n<script src="js/pizza-disegno.js" defer></script>\n<script src="js/vetrina.js" defer></script>\n<script src="js/disponibilita.js" defer></script>')
+{BARRA_CARRELLO}""" + PIEDE.replace('<script src="js/main.js" defer></script>', '<script src="js/main.js" defer></script>\n<script src="js/menu-dati.js" defer></script>\n' + SCRIPT_ORDINI + '<script src="js/carrello.js" defer></script>\n<script src="js/pizza-composta.js" defer></script>\n<script src="js/pizza-disegno.js" defer></script>\n<script src="js/vetrina.js" defer></script>\n<script src="js/menu-foto.js" defer></script>\n<script src="js/disponibilita.js" defer></script>')
 scrivi("menu.html", menu)
 
 NOINDEX = '  <meta name="robots" content="noindex">\n'

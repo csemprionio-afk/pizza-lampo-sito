@@ -405,8 +405,22 @@
 
   var FISSI = ["burrata", "uovo", "olio", "zucchero", "miele", "glassa", "salsaRosa", "erbe", "pepe", "sale", "granella", "granellaVerde", "tartufo", "sugo", "nutella"];
   /* ---------- la pizza ---------- */
+  /* v30: senza foto, la pizza si compone con basi e ingredienti veri, come nella cassa (js/pizza-composta.js).
+     Il disegno fatto a mano resta solo se quelle immagini non arrivano. */
   function disegna(canvas, voce, riga, opz) {
     opz = opz || {};
+    var X = window.PL_COMPOSTE, giro = (canvas.__giro = (canvas.__giro || 0) + 1);
+    if (X && voce && X.si(voce, riga, opz.trova)) {
+      if (X.componi(canvas, voce, riga, opz)) return;
+      var ctx = canvas.getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      X.carica().then(function () { return X.componi(canvas.__giro === giro ? canvas : document.createElement("canvas"), voce, riga, opz); }).catch(function () { return false; })
+        .then(function (fatto) { if (!fatto && canvas.__giro === giro) disegnaAMano(canvas, voce, riga, opz); });
+      return;
+    }
+    disegnaAMano(canvas, voce, riga, opz);
+  }
+  function disegnaAMano(canvas, voce, riga, opz) {
+    if (voce && voce.md === "parti") return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var css = opz.lato || canvas.clientWidth || 300;
     var W = Math.round(css * dpr);
@@ -569,5 +583,6 @@
   }
 
   function precarica(src) { if (src) caricaFoto(src).catch(function () {}); }
-  window.PL_PIZZA = { disegna: disegna, tipoDi: tipoDi, fotoDi: fotoDi, foto: foto, novita: novita, impostaFotoCassa: impostaFotoCassa, precarica: precarica };
+  function composta(v) { return !!(window.PL_COMPOSTE && window.PL_COMPOSTE.si(v, {})); }
+  window.PL_PIZZA = { disegna: disegna, composta: composta, tipoDi: tipoDi, fotoDi: fotoDi, foto: foto, novita: novita, impostaFotoCassa: impostaFotoCassa, precarica: precarica };
 })();
