@@ -1651,7 +1651,8 @@ details summary { cursor: pointer; font-weight: 800; }
   .carrello-pieno .quadro__pizza { width: min(78vw, 38vh); top: 43.5%; }
   .carrello-pieno .quadro__volanti { bottom: 11%; }
 }
-@media (max-width: 760px) and (max-height: 700px) { .quadro__volanti { bottom: 9%; } .carrello-pieno .quadro__pizza { width: 32vh; top: 38%; } .carrello-pieno .quadro__volanti { bottom: 22%; } }
+@media (max-width: 760px) and (max-height: 820px) { .carrello-pieno .palco__h1 { opacity: 0; } .carrello-pieno .quadro__pizza { width: 35vh; top: 41%; } .carrello-pieno .quadro__volanti { bottom: 16%; } }
+@media (max-width: 760px) and (max-height: 700px) { .quadro__volanti { bottom: 9%; } .carrello-pieno .quadro__pizza { width: 29vh; top: 37%; } .carrello-pieno .quadro__volanti { bottom: 22%; } }
 /* tablet in piedi: gli ingredienti si mettono come sul telefono */
 @media (min-width: 761px) and (orientation: portrait) { .palco__ing { left: var(--mx); top: var(--my); } .quadro__pizza { width: 60vw; top: 49%; } }
 /* telefono coricato */
