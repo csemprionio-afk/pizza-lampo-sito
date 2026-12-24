@@ -1556,7 +1556,7 @@ details summary { cursor: pointer; font-weight: 800; }
 .palco__elenco button:hover, .palco__elenco [aria-current] { opacity: 1; } .palco__elenco [aria-current]::after { width: 34px; }
 .palco__comandi { position: absolute; z-index: 5; right: clamp(1.1rem, 4vw, 3.5rem); bottom: 2.2rem; display: flex; gap: .5rem; }
 .palco__comandi button { width: 48px; height: 48px; border-radius: 50%; border: 2px solid currentColor; background: none; color: inherit; display: grid; place-items: center; cursor: pointer; }
-.palco__comandi button:hover { background: var(--tasto); color: var(--tasto-testo); border-color: var(--tasto); }
+@media (hover: hover) { .palco__comandi button:hover { background: var(--tasto); color: var(--tasto-testo); border-color: var(--tasto); } }
 .palco__comandi svg { width: 20px; height: 20px; } .i-vai, [aria-pressed="true"] .i-pausa { display: none; } [aria-pressed="true"] .i-vai { display: block; }
 .palco :focus-visible, .componi :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 .palco.ferma .palco__pizza, .palco.ferma .palco__ing { animation-play-state: paused; }
@@ -1589,8 +1589,10 @@ details summary { cursor: pointer; font-weight: 800; }
   .palco__elenco { display: none; }
   .palco__comandi { right: 1.1rem; bottom: 11.8rem; gap: .4rem; } .palco__comandi button { width: 44px; height: 44px; }
   .quadro__compra { justify-content: space-between; } .quadro__compra .palco__tasto { flex: 1; max-width: 15rem; }
-  .palco__vivo { left: 1.1rem; right: 1.1rem; bottom: 1.1rem; display: block; } .palco__vivo .stato { display: none; } .palco__vivo .pill-forno { width: 100%; justify-content: center; font-size: .92rem; } .palco__vivo .pill-forno[hidden] { display: none; }
+  .palco__vivo { left: 1.1rem; right: 1.1rem; bottom: 1.1rem; display: block; } .palco__vivo .stato { display: none; } .palco__vivo .pill-forno { width: 100%; justify-content: center; white-space: nowrap; font-size: clamp(.78rem, 3.5vw, .92rem); }
+  .quadro--una .quadro__nome { top: calc(4.9rem + 5vh); } .palco__vivo .pill-forno[hidden] { display: none; }
 }
+@media (max-width: 760px) and (max-height: 780px) { .quadro__pizza { width: min(82vw, 42vh); top: 46.5%; } }
 @media (max-width: 760px) and (max-height: 700px) { .quadro__pizza { width: 40vh; top: 45%; } .palco__h1 { display: none; } }
 @media (min-width: 761px) and (max-width: 1080px) { .quadro__scheda { width: 34vw; } .quadro__pizza { width: min(52vw, 56vh); top: 52%; } }
 

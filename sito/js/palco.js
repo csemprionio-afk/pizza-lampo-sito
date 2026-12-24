@@ -18,9 +18,10 @@
     var quadri = Array.prototype.slice.call(casa.querySelectorAll("[data-quadro]")), ora = 0, occupato = false, timer = 0, fermo = poco, vista = true;
     var TINTE = ["notte", "crema", "rosso", "arancio", "oliva"];
     /* ingredienti ritagliati: quali far volare per le pizze che arrivano dalla cassa */
-    var VOLA = [[/pomodorin|pomodoro/i, "pomodoro2"], [/datterin/i, "giallo6"], [/rucola/i, "rucola1"], [/parmigian|grana|pecorino|formagg/i, "parmigiano1"], [/pancetta|guanciale|speck|salame|salsiccia|prosciutto|bresaola|mortadella/i, "pancetta1"], [/patat/i, "cubo5"], [/rosmarin|porchetta|porcini|tartuf/i, "rosmarino"], [/melogran/i, "melograno"]];
+    /* solo ingredienti che la pizza ha davvero: se non c'è il ritaglio giusto non vola niente */
+    var VOLA = [[/pomodorin|pomodoro(?! dat)/i, "ingredienti/pomodoro2"], [/datterin/i, "ingredienti/giallo6"], [/rucola/i, "ingredienti/rucola1"], [/parmigian|grana(?!ell)/i, "ingredienti/parmigiano1"], [/pancetta|guanciale/i, "ingredienti/pancetta1"], [/patate dolci/i, "ingredienti/cubo5"], [/rosmarin/i, "ingredienti/rosmarino"], [/melogran/i, "ingredienti/melograno"], [/salame piccante/i, "condimenti/sal1"], [/speck/i, "condimenti/speck1"], [/burrata|stracciatella/i, "condimenti/fior2"], [/friggitell/i, "condimenti/frig1"]];
     var POSTI = [[26, 23, 11, 33, -14, 3], [74, 73, 90, 62, 18, 3], [69, 18, 85, 30, 30, 1], [30, 72, 9, 59, -30, 3], [79, 40, 95, 46, 50, 1], [21, 50, 4, 46, -60, 1]];
-    var LATO = { pomodoro2: 13, giallo6: 12, rucola1: 21, parmigiano1: 17, pancetta1: 23, cubo5: 13, rosmarino: 24, melograno: 22 };
+    var LATO = { pomodoro2: 13, giallo6: 12, rucola1: 21, parmigiano1: 17, pancetta1: 23, cubo5: 13, rosmarino: 24, melograno: 22, sal1: 14, speck1: 16, fior2: 15, frig1: 11 };
 
     function sistema(q) {
       q.querySelectorAll("[data-p]").forEach(function (im, i) {
@@ -106,11 +107,11 @@
       q.innerHTML = '<p class="quadro__nome" aria-hidden="true"><span></span><span></span></p><div class="quadro__pizza"><img class="palco__pizza palco__pizza--tonda" width="1040" height="1040" loading="lazy" decoding="async"></div><div class="quadro__volanti" aria-hidden="true"></div>' +
         '<div class="quadro__scheda"><h2 class="quadro__titolo"></h2><p></p><div class="quadro__compra"><strong></strong><button type="button" class="palco__tasto">Aggiungi</button></div></div>';
       s1 = righe.slice(0, mezzo).join(" "); s2 = righe.slice(mezzo).join(" ");
-      var sp = q.querySelectorAll(".quadro__nome span"); sp[0].textContent = s1 + (s2 ? " " : ""); sp[1].textContent = s2;
+      var sp = q.querySelectorAll(".quadro__nome span"); sp[0].textContent = s1 + (s2 ? " " : ""); sp[1].textContent = s2; if (!s2) q.classList.add("quadro--una");
       var im = q.querySelector("img"); im.src = src; im.alt = v.n;
       q.querySelector("h2").textContent = v.n; q.querySelector(".quadro__scheda p").textContent = v.i || ""; q.querySelector("strong").textContent = euro(v.p); q.querySelector("strong").setAttribute("data-home-prezzo", v.n); q.querySelector("button").setAttribute("data-metti", v.n);
       var trovati = VOLA.filter(function (x) { return x[0].test(v.i || ""); }).map(function (x) { return x[1]; }), box = q.querySelector(".quadro__volanti");
-      if (trovati.length) POSTI.forEach(function (p, j) { var n = trovati[j % trovati.length], m = document.createElement("img"); m.className = "palco__ing"; m.src = "img/ingredienti/" + n + ".webp"; m.alt = ""; m.setAttribute("data-p", [p[0], p[1], p[2], p[3], Math.round(LATO[n] * (p[5] > 1 ? 1 : .7)), p[4], p[5]].join(",")); box.appendChild(m); });
+      if (trovati.length) POSTI.forEach(function (p, j) { var n = trovati[j % trovati.length], m = document.createElement("img"); m.className = "palco__ing"; m.src = "img/" + n + ".webp"; m.alt = ""; m.setAttribute("data-p", [p[0], p[1], p[2], p[3], Math.round(LATO[n.split("/")[1]] * (p[5] > 1 ? 1 : .7)), p[4], p[5]].join(",")); box.appendChild(m); });
       sistema(q); return q;
     }
     if (C && P && window.fetch) setTimeout(function () {
@@ -135,7 +136,7 @@
     var BASE = "Margherita", scelte = comp.querySelector("[data-scelte]"), piatto = comp.querySelector("[data-pizza-comp]"), presi = [];
     /* come si vede ogni ingrediente: immagini ritagliate dalle foto delle nostre pizze */
     var VEDI = [
-      [/^salame|piccante/i, ["condimenti/sal1", "condimenti/sal2", "condimenti/sal3", "condimenti/sal4"], 9, 17],
+      [/^salame/i, ["condimenti/sal1", "condimenti/sal2", "condimenti/sal3", "condimenti/sal4"], 9, 17],
       [/burrata|stracciatella/i, ["condimenti/fior2", "condimenti/fior5", "condimenti/fior6", "condimenti/fior3"], 6, 21],
       [/pancetta|guanciale/i, ["condimenti/panc1", "condimenti/panc2", "condimenti/panc3"], 7, 22],
       [/speck|prosciutto crudo/i, ["condimenti/speck1", "condimenti/speck2"], 8, 18],
@@ -144,11 +145,11 @@
       [/pomodorin/i, ["condimenti/pom1"], 9, 10],
       [/friggitell/i, ["condimenti/frig1"], 9, 10],
       [/patate dolci/i, ["condimenti/pat2", "condimenti/pat4", "condimenti/pat5"], 9, 11],
-      [/datterin/i, ["ingredienti/giallo4", "ingredienti/giallo6"], 9, 9],
-      [/rosmarin/i, ["ingredienti/rosmarino"], 6, 19]
+      [/datterin/i, ["ingredienti/giallo4", "ingredienti/giallo6"], 9, 9]
     ];
-    var PRIMA = ["Salame piccante", "Burrata", "Speck", "Pancetta", "Rucola", "Parmigiano", "Pomodorini"], firma = "";
+    var PRIMA = ["Salame piccante", "Burrata", "Speck", "Pancetta", "Rucola", "Parmigiano", "Pomodorini", "Friggitelli", "Patate dolci", "Datterino giallo"], firma = "";
     function vedi(n) { return VEDI.filter(function (x) { return x[0].test(n); })[0]; }
+    function posto(n) { var i = PRIMA.indexOf(n); return i === -1 ? 99 : i; }
     function posa(n) {
       var x = vedi(n), g = document.createElement("div"), k = VEDI.indexOf(x); g.className = "componi__strato"; g.setAttribute("data-strato", n);
       for (var i = 0; i < x[2]; i++) {
@@ -168,7 +169,7 @@
       if (!b.classList.contains("fatto")) b.textContent = si ? "Aggiungi al carrello" : "Prezzi in arrivo dalla cassa";
     }
     function disegna() {
-      var viva = C.menuVivo() && C.puoModificare(BASE), usati = [], l = viva ? C.aggiunte().filter(function (e) { var x = vedi(e.n); if (!x || usati.indexOf(x) !== -1) return false; usati.push(x); return true; }) : PRIMA.map(function (n) { return { n: n }; });
+      var viva = C.menuVivo() && C.puoModificare(BASE), usati = [], l = viva ? C.aggiunte().sort(function (a, b) { return posto(a.n) - posto(b.n); }).filter(function (e) { var x = vedi(e.n); if (!x || usati.indexOf(x) !== -1) return false; usati.push(x); return true; }) : PRIMA.slice(0, 8).map(function (n) { return { n: n }; });
       var f = JSON.stringify(l); if (f === firma) return conto(); firma = f;
       if (viva) presi.slice().forEach(function (n) { if (!l.some(function (e) { return e.n === n; })) { presi.splice(presi.indexOf(n), 1); togli(n); } });
       scelte.textContent = "";
