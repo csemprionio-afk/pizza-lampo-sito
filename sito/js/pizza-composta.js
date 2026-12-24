@@ -90,7 +90,13 @@
       base(g, bs, W, H, sp.m, sp.parts.map(p => p.b), sp.mode);
       if (sp.mode !== 'rim') go();
     }
-    return { AR, place, draw, base, part, all, zOf, rng };
+    /* v119: fritti (piatti e pezzi singoli) e bevande, già pronti nei due fogli */
+    function item(g, img, W, sp){
+      g.shadowColor = 'rgba(20,16,12,.5)';
+      if (sp.f === 2){ const S = W * .97 * sp.z, o = (W - S) / 2; g.shadowBlur = W * .012; g.shadowOffsetY = W * .005; g.drawImage(img, (sp.ix % 4) * 360, (sp.ix >> 2) * 360, 360, 360, o, o, S, S); return; }
+      const h = W * .985 * sp.z, w = h * 240 / 520; g.shadowBlur = W * .014; g.drawImage(img, (sp.ix % 8) * 240, (sp.ix >> 3) * 520, 240, 520, (W - w) / 2, W * .992 - h - (1 - sp.z) * W * .3, w, h);
+    }
+    return { AR, item, place, draw, base, part, all, zOf, rng };
   };
   const TP_N = "basilico broccoli carciofo cicoria cipolla cipollar datterino fiori friarielli friggitello champignon mais melanzana oliva peperone pomodorino acciuga bresaola gambero guanciale mortadella nduja pancetta porchetta cotto crudo salame salsiccia speck tonno wurstel uovo burrata mozzarella bufala gorgonzola parmigiano pecorino ricotta scamorza affumicata stracciatella stracchino taleggio cpecorino ccarciofi cfunghi cpistacchio pomsecco patata patatine porcino radicchio rucola spinaci zucchina prezzemolo rosmarino origano pepe tartufo noce pinoli pera alici gnocciola gpistacchio wafer rosa tartufata balsamico miele olio pomodoro sale tgrattugiato cioccolato mela fragola banana".split(' ');
   const TP = [[/^(crema|salsa).*tartuf|tartufata/, 'tartufata', .13, 6], [/tartufo/, 'tgrattugiato', .15, 6], [/crema di pecorino/, 'cpecorino', .12, 6], [/crema di carciof/, 'ccarciofi', .12, 6], [/crema.*funghi/, 'cfunghi', .12, 6], [/crema di pistacchio/, 'cpistacchio', .13, 6],
@@ -124,22 +130,41 @@
     (ex || []).forEach(n => L.push(...cmpIng(n, nm + (flat || ''), '+ ')));
     return { w: L.filter(t => t.s < .3).length < 3 ? 1.35 : 1.1, b: shut || (nut ? 4 : pom ? (moz ? 1 : 0) : moz ? 2 : 3), L };
   }
+  /* v119: quale foto per ogni fritto e per ogni bevanda (null = resta il disegno). Le bevande sono generiche, senza marchi: per quelle vere c'è «Foto» nel Menu */
+  const FRI = [[/patat.*w[uü]rstel|w[uü]rstel.*patat/, 6], [/patatin/, 5], [/suppl/, 1], [/carbonara/, 12], [/cacio/, 13], [/crocch/, 2], [/olive/, 3], [/stick/, 10], [/mozzarell/, 4], [/fiori/, 7], [/verdur|pastellat|tempura/, 8], [/jalape/, 9], [/anelli/, 11], [/nugget|bocconcin.*pollo/, 14], [/frit\w* mist|mist\w* frit/, 15]];
+  function itemSpec(it){
+    const n = norm(it.name), t = n + ' ' + norm(it.ing || '');
+    if (kindOf(it) === 'fritto'){ const f = it.basket ? [0, 0] : FRI.find(x => x[0].test(n)); return f ? { f: 2, ix: f[1], z: /piccol/.test(n) ? .84 : 1 } : null; }
+    let i = -1, z = 1; const can = /lattin/.test(t), zero = /zero|light|diet|senza zucch/.test(n);
+    if (/acqua/.test(n)){ i = /frizz|gassat|gasat/.test(n) ? 1 : 0; z = /1[,.]5|\b[12] ?(l|lt|litr)/.test(n) ? 1 : .8; }
+    else if (can && /birra/.test(t)) return null;
+    else if (/birra|bionda|lager|ipa\b/.test(t)){ i = /analcol|0[,.]0/.test(t) ? 13 : /senza glutine/.test(t) ? 14 : /corona|desperados/.test(n) ? 11 : /heineken|beck|tuborg|carlsberg/.test(n) ? 10 : /tennent|doppio malto|rossa|strong/.test(n) ? 12 : 9; z = /66|75/.test(n) ? 1 : .86; }
+    else if (/cola\b|pepsi/.test(n)) i = can ? (zero ? 15 : 2) : zero ? 6 : 5;
+    else if (/fanta|aranciata/.test(n)) i = can ? 3 : 7;
+    else if (/sprite|limonata|gassosa|7 ?up/.test(n)) i = can ? 4 : 8;
+    if (can) z = .8;
+    return i < 0 ? null : { f: 3, ix: i, z };
+  }
   const modeOf = b => b === 7 ? 'cal' : b === 5 || b === 6 ? 'rim' : 'full';
   function hash(s){ let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; }
   const norm = x => String(x).toLowerCase().replace(/[’']/g, '').trim();
 
   /* ----- parte del sito ----- */
   const ingsOf = it => String(it.ing || "").split(",").map(x => x.trim()).filter(Boolean);
-  const K = TPK(); let IMG = null, attesa = null;
+  /* fritto o bevanda: serve a itemSpec, come nella cassa */
+  const kindOf = it => it.cat === "fritti" ? "fritto" : it.cat === "bevande" ? "bevanda" : "";
+  const K = TPK(), FOGLI = ["ingredienti.webp", "basi.webp", "fritti.webp", "bevande.webp"], IMG = {}, attese = {};
   const PIZZE = { speciali: 1, base: 1, rosse: 1, bianche: 1, focacce: 1, calzoni: 1, focu: 1, dolci: 1 };
-  function carica() {
-    if (attesa) return attesa;
-    const una = f => new Promise((ok, no) => { const im = new Image(); im.decoding = "async"; im.onload = () => ok(im); im.onerror = no; im.src = "img/composte/" + f; });
-    attesa = Promise.all([una("ingredienti.webp"), una("basi.webp")]).then(r => { IMG = r; return true; });
-    attesa.catch(() => { setTimeout(() => { attesa = null; }, 30000); });
-    return attesa;
+  function foglio(i) {
+    if (attese[i]) return attese[i];
+    attese[i] = new Promise((ok, no) => { const im = new Image(); im.decoding = "async"; im.onload = () => { IMG[i] = im; ok(true); }; im.onerror = no; im.src = "img/composte/" + FOGLI[i]; });
+    attese[i].catch(() => { setTimeout(() => { delete attese[i]; }, 30000); });
+    return attese[i];
   }
-  const item = v => ({ name: v.n, ing: v.i, cat: v.c });
+  const fogliDi = sp => sp && sp.f ? [sp.f] : [0, 1];
+  /* carica solo i fogli che servono a questa voce (senza voce: quelli delle pizze) */
+  function carica(v, r, trova) { let sp = null; if (v) try { sp = ricetta(v, r, trova); } catch (e) {} return Promise.all(fogliDi(sp).map(foglio)).then(() => true); }
+  const item = v => ({ name: v.n, ing: v.i, cat: v.c, basket: /cestin/i.test(v.i || "") });
   function parte(v, r, flat) {
     const it = item(v), n = x => norm(x), lv = {}; r = r || {};
     ingsOf(it).forEach(x => { if ((r.t || []).some(y => n(y) === n(x))) lv[x] = 0; else if ((r.d || []).some(y => n(y) === n(x))) lv[x] = 2; });
@@ -152,21 +177,21 @@
       const g = r && r.gusti && r.gusti.length ? r.gusti : ["Diavola", "Vegetariana", "Capricciosa"], parts = g.slice(0, 6).map((nome, i) => { const m = trova && trova(nome); return (m && cmpPart(item(m), null, null, "\u00b7" + i)) || { b: 1, L: [] }; });
       return { m: v.sh === "metro" ? 1 : 0, mode: "full", parts };
     }
+    if (v.c === "fritti" || v.c === "bevande") return itemSpec(item(v));
     if (!PIZZE[v.c] || !ingsOf(item(v)).length) return null;
     const p = parte(v, r); return p && { m: 0, mode: modeOf(p.b), w: p.w, parts: [p] };
   }
   /* disegna sulla tela; vero = fatto. Le immagini devono essere già caricate (carica()) */
   function componi(canvas, v, r, opz) {
-    if (!IMG) return false;
     let sp; try { sp = ricetta(v, r, opz && opz.trova); } catch (e) { return false; }
-    if (!sp) return false;
+    if (!sp || fogliDi(sp).some(i => !IMG[i])) return false;
     const dpr = Math.min(window.devicePixelRatio || 1, 2), lato = Math.round(((opz && opz.lato) || canvas.clientWidth || 300) * dpr), Q = lato <= 256 ? 256 : 512, W = sp.m ? Q * 2 : Q, H = sp.m ? Math.round(W * 333 / 1024) : Q;
     const t = document.createElement("canvas"); t.width = W; t.height = H; const g = t.getContext("2d"); g.imageSmoothingQuality = "high";
-    K.all(g, IMG[0], IMG[1], W, H, sp);
+    if (sp.f) K.item(g, IMG[sp.f], W, sp); else K.all(g, IMG[0], IMG[1], W, H, sp);
     if (canvas.width !== lato || canvas.height !== lato) { canvas.width = lato; canvas.height = lato; }
     const c = canvas.getContext("2d"); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, lato, lato); c.imageSmoothingQuality = "high";
     const h = lato * H / W; c.drawImage(t, 0, (lato - h) / 2, lato, h);
     return true;
   }
-  window.PL_COMPOSTE = { carica, pronte: () => !!IMG, si: (v, r, trova) => { try { return !!ricetta(v, r, trova); } catch (e) { return false; } }, componi };
+  window.PL_COMPOSTE = { carica, si: (v, r, trova) => { try { return !!ricetta(v, r, trova); } catch (e) { return false; } }, componi };
 })();

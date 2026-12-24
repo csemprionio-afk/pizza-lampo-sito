@@ -413,7 +413,7 @@
     if (X && voce && X.si(voce, riga, opz.trova)) {
       if (X.componi(canvas, voce, riga, opz)) return;
       var ctx = canvas.getContext("2d"); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
-      X.carica().then(function () { return X.componi(canvas.__giro === giro ? canvas : document.createElement("canvas"), voce, riga, opz); }).catch(function () { return false; })
+      X.carica(voce, riga, opz.trova).then(function () { return X.componi(canvas.__giro === giro ? canvas : document.createElement("canvas"), voce, riga, opz); }).catch(function () { return false; })
         .then(function (fatto) { if (!fatto && canvas.__giro === giro) disegnaAMano(canvas, voce, riga, opz); });
       return;
     }
