@@ -8,7 +8,7 @@
    Chi può entrare lo decidono le regole di Firestore: qui non è scritto nessun indirizzo.
    Non tocca ordini, menu o impostazioni della cassa. Nessun servizio a pagamento.
    ========================================================= */
-const CFG = window.PIZZA_LAMPO_FIREBASE || {};
+const CFG = window.PIZZA_LAMPO_FIREBASE || {}, PROVA = !CFG.firebaseConfig;   /* in prova i tasti non aprono nessuna app: i numeri sono finti */
 const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
 const G = 864e5, DURATA = 730 * G, SITO = "https://pizza-lampo.pages.dev";
 const CANALI = { wa: { nome: "WhatsApp", si: "mktTel", at: "mktTelAt" }, sms: { nome: "SMS", si: "mktTel", at: "mktTelAt" }, mail: { nome: "Email", si: "marketing", at: "mktAt" } };
@@ -109,15 +109,15 @@ function mostraInvio() {
       const l = g.map(vivi).filter(Boolean), ok = g.some(u => c.a[u]); if (!l.length && !ok) return;
       const r = el("div", null, "pr-gruppo");
       if (ok) r.append(el("p", "Gruppo " + (i + 1) + ": email aperta"), tasto("Non l'ho inviata", "pr-piccolo", () => segna(g, false)));
-      else { const a = el("a", "Apri l'email" + (c.gruppi.length > 1 ? " del gruppo " + (i + 1) : "") + " (" + plur(l.length, "cliente", "clienti") + ")", "pulsante pulsante--rosso pulsante--largo"); a.href = baseMail(c) + l.map(x => encodeURIComponent(x.email)).join(","); a.onclick = () => setTimeout(() => segna(l.map(x => x.uid), true), 400); r.append(a); }
+      else { const a = el("a", "Apri l'email" + (c.gruppi.length > 1 ? " del gruppo " + (i + 1) : "") + " (" + plur(l.length, "cliente", "clienti") + ")", "pulsante pulsante--rosso pulsante--largo"); a.href = baseMail(c) + l.map(x => encodeURIComponent(x.email)).join(","); a.onclick = e => { if (PROVA) e.preventDefault(); setTimeout(() => segna(l.map(x => x.uid), true), 400); }; r.append(a); }
       box.append(r);
     });
     if (resto.length) box.append(el("p", "Gli indirizzi sono in «Ccn»: non spostarli in «A», altrimenti i clienti vedono le email degli altri.", "piccolo"));
   } else if (resto.length) {
     const x = vivi(resto[0]), a = el("a", "Apri " + CANALI[c.k].nome + " per " + ((x.nome || "").trim().split(/\s+/)[0] || "il cliente"), "pulsante pulsante--rosso pulsante--grande pulsante--largo");
     a.href = linkMessaggio(c.k, x, componi(c.k, x, c.testo, c.fine)); if (c.k === "wa") { a.target = "_blank"; a.rel = "noopener"; }
-    a.onclick = () => setTimeout(() => segna([x.uid], true), 400);
-    box.append(a, el("p", "Il messaggio è già scritto: premi invio, poi torna qui per il prossimo.", "piccolo"));
+    a.onclick = e => { if (PROVA) e.preventDefault(); setTimeout(() => segna([x.uid], true), 400); };
+    box.append(a, el("p", PROVA ? "Nella prova non parte nulla. Dal vivo si apre l'app con il messaggio già scritto: premi invio e torni qui." : "Il messaggio è già scritto: premi invio, poi torna qui per il prossimo.", "piccolo"));
   }
   const li = $("[data-inv-lista]"); li.textContent = "";
   tot.filter(u => c.a[u]).sort((p, q) => c.a[q] - c.a[p]).forEach(u => { const x = clienti.find(y => y.uid === u), e = el("li"); e.append(el("span", (x && x.nome) || "Cliente")); if (c.k !== "mail") e.append(tasto("Non inviato", "pr-piccolo", () => segna([u], false))); li.append(e); });
