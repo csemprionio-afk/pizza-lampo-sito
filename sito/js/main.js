@@ -199,3 +199,18 @@
   /* ---------- Anno nel piè di pagina ---------- */
   document.querySelectorAll("[data-anno]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 })();
+
+/* v31 – «Recedere dal contratto qui»: prepara la dichiarazione nell'email del cliente, in copia a lui */
+(function () {
+  var f = document.querySelector("[data-recesso]"); if (!f) return;
+  f.addEventListener("submit", function (ev) {
+    ev.preventDefault(); var es = f.querySelector(".modulo__esito"), v = function (n) { return f.elements[n].value.trim(); };
+    var manca = ["nome", "ordine", "prodotti", "email"].filter(function (n) { return !v(n); })[0];
+    es.className = "modulo__esito errore";
+    if (manca) { es.textContent = "Compila tutti i campi."; f.elements[manca].focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v("email"))) { es.textContent = "Scrivi un'email valida."; f.elements.email.focus(); return; }
+    var testo = "Dichiaro di recedere dal contratto di vendita dei seguenti prodotti: " + v("prodotti") + ".\n\nOrdine: " + v("ordine") + "\nNome: " + v("nome") + "\nEmail: " + v("email") + "\nData e ora: " + new Date().toLocaleString("it-IT");
+    location.href = "mailto:" + window.PIZZA_LAMPO.email + "?cc=" + encodeURIComponent(v("email")) + "&subject=" + encodeURIComponent("Recesso dall'ordine " + v("ordine")) + "&body=" + encodeURIComponent(testo);
+    es.className = "modulo__esito ok"; es.textContent = "Nella tua email premi invia per completare. Se non si apre, chiamaci allo 0744 461582.";
+  });
+})();

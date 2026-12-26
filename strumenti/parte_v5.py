@@ -101,7 +101,7 @@ admin = testa("Area riservata – Pizza Lampo", "Area riservata della pizzeria."
 
       <section data-pannello="clienti" hidden>
         <div class="azioni"><button class="pulsante pulsante--contorno" type="button" data-a-csv>Scarica elenco (CSV)</button></div>
-        <p class="piccolo">L'elenco serve solo per gli ordini. Offerte: <strong>email</strong> solo a chi ha «Offerte email» su sì, <strong>SMS e WhatsApp</strong> solo a chi ha «Offerte telefono» su sì. Prima di ogni invio scarica l'elenco aggiornato: chi ha tolto la spunta non va più contattato.</p>
+        <p class="piccolo">Per mandare offerte usa <a href="promo.html"><strong>Lampo Promo</strong></a>: sceglie da sola chi ha dato il consenso. L'elenco qui serve solo per gli ordini. Offerte: <strong>email</strong> solo a chi ha «Offerte email» su sì, <strong>SMS e WhatsApp</strong> solo a chi ha «Offerte telefono» su sì. Prima di ogni invio scarica l'elenco aggiornato: chi ha tolto la spunta non va più contattato.</p>
         <div class="adm-scorri spazio-sopra"><table class="adm-tabella"><thead><tr><th>Nome</th><th>Telefono</th><th>Email</th><th>Offerte email</th><th>Offerte telefono</th><th>Iscritto</th><th>Ordini</th></tr></thead><tbody data-a-clienti></tbody></table></div>
       </section>
 

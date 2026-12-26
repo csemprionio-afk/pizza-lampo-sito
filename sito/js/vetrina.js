@@ -47,7 +47,7 @@
     $("[data-vt-pos]").textContent = due(stato.i + 1) + " / " + due(l.length);
     $("[data-vt-nome]").textContent = v.n;
     $("[data-vt-ing]").textContent = v.i || "";
-    var nota = $("[data-vt-nota]"); if (nota) nota.textContent = P.fotoDi(v.n) || (P.composta && P.composta(v)) ? "Immagine illustrativa" : "Disegno illustrativo";
+    var nota = $("[data-vt-nota]"); if (nota) nota.textContent = P.fotoDi(v.n) || (P.composta && P.composta(v)) ? "Immagine illustrativa, in parte creata con IA" : "Disegno illustrativo";
     $("[data-vt-all]").textContent = "Allergeni: " + ((v.a || []).map(function (x) { return ALL[x]; }).filter(Boolean).join(", ") || "nessuno dei 14 principali");
     prezzi(v);
   }
@@ -169,7 +169,7 @@
         if (src && !P.novita(v.n)) {
           /* la pizza che si sta guardando diventa la foto vera, a spicchi */
           box.classList.add("vetrina--foto");
-          var nota = $("[data-vt-nota]"); if (nota) nota.textContent = "Immagine illustrativa";
+          var nota = $("[data-vt-nota]"); if (nota) nota.textContent = "Immagine illustrativa, in parte creata con IA";
           P.foto(cv, src, { anima: true }).catch(function () { try { P.disegna(cv, v, {}); } catch (e) {} });
         }
         prossima();

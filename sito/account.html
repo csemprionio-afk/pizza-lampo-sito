@@ -20,7 +20,7 @@
   <link rel="apple-touch-icon" href="img/icon-180.png">
   <link rel="manifest" href="site.webmanifest">
   <link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=30">
+  <link rel="stylesheet" href="css/style.css?v=31">
   <meta name="robots" content="noindex">
 </head>
 <body class="pagina-modulo">
@@ -98,9 +98,9 @@
       <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Serve per l'ordine: ti chiamiamo se c'è un problema.</small></div>
       <div class="campo campo--consenso"><input id="c-privacy" name="privacy" type="checkbox" required><label for="c-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</label></div>
       <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
-        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, via <strong>email</strong></label></div>
-        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
-        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi da «Il mio account». Dai 14 anni in su.</p>
+        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>SMS o WhatsApp</strong></label></div>
+        <p class="piccolo">Per ordinare non serve. Vale 24 mesi; lo togli quando vuoi da «Il mio account» o rispondendo STOP. Dai 14 anni in su.</p>
       </fieldset>
       <button class="pulsante pulsante--rosso pulsante--largo" type="submit">Salva e continua <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="modulo__esito" role="alert"></p>
@@ -126,9 +126,9 @@
           <div class="campo"><label for="p-email">Email</label><input id="p-email" type="email" data-u-email-campo readonly aria-describedby="p-email-nota"><small id="p-email-nota">È quella del tuo account Google.</small></div>
           <div class="campo"><label for="p-tel">Telefono</label><input id="p-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"></div>
           <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
-        <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Sì, via <strong>email</strong></label></div>
-        <div class="campo campo--consenso"><input id="p-mkt-tel" name="marketingTel" type="checkbox"><label for="p-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
-        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi: togli la spunta e salva. Dai 14 anni in su.</p>
+        <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="p-mkt-tel" name="marketingTel" type="checkbox"><label for="p-mkt-tel">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>SMS o WhatsApp</strong></label></div>
+        <p class="piccolo">Per ordinare non serve. Vale 24 mesi; lo togli quando vuoi: togli la spunta e salva, o rispondi STOP. Dai 14 anni in su.</p>
       </fieldset>
           <button class="pulsante pulsante--rosso" type="submit">Salva</button>
           <p class="modulo__esito" role="status"></p>
@@ -181,7 +181,7 @@
     </div>
     <div class="piede__fondo">
       <p class="piede__legale">© <span data-anno>2026</span> Pizza Lampo · P.IVA 01735880559 · Via Mentana, 32/A, 05100 Terni (TR) · Tutti i diritti riservati</p>
-      <p><a href="privacy.html">Privacy</a> · <a href="cookie.html">Cookie</a> · <a href="condizioni.html">Condizioni di vendita</a></p>
+      <p class="piede__norme"><a href="privacy.html">Privacy</a> <a href="cookie.html">Cookie</a> <a href="condizioni.html">Condizioni di vendita</a> <a href="recesso.html">Recedere dal contratto qui</a> <a href="garanzia.html">Garanzia legale</a> <a href="accessibilita.html">Accessibilità</a></p>
     </div>
   </div>
   <p class="gigante" data-gigante aria-hidden="true">Pizza Lampo</p>
@@ -192,14 +192,14 @@
   <a class="pulsante pulsante--rosso" href="menu.html">Ordina online</a>
 </div>
 
-<script src="js/dati.js?v=30" defer></script>
-<script src="js/main.js?v=30" defer></script>
-<script src="js/menu-dati.js?v=30" defer></script>
-<script src="js/firebase-config.js?v=30" defer></script>
-<script src="js/motore-forno.js?v=30" defer></script>
-<script src="js/forno.js?v=30" defer></script>
-<script src="js/servizio.js?v=30" defer></script>
-<script src="js/carrello.js?v=30" defer></script>
-<script src="js/account.js?v=30" defer></script>
+<script src="js/dati.js?v=31" defer></script>
+<script src="js/main.js?v=31" defer></script>
+<script src="js/menu-dati.js?v=31" defer></script>
+<script src="js/firebase-config.js?v=31" defer></script>
+<script src="js/motore-forno.js?v=31" defer></script>
+<script src="js/forno.js?v=31" defer></script>
+<script src="js/servizio.js?v=31" defer></script>
+<script src="js/carrello.js?v=31" defer></script>
+<script src="js/account.js?v=31" defer></script>
 </body>
 </html>

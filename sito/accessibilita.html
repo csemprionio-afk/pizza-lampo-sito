@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessibilità – Pizza Lampo Terni</title>
+  <meta name="description" content="Come rendiamo il sito di Pizza Lampo facile da usare per tutti e come segnalare un problema.">
+  <link rel="canonical" href="https://www.pizzalampoterni.it/accessibilita">
+  <meta name="theme-color" content="#BE1A1F">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:site_name" content="Pizza Lampo Terni">
+  <meta property="og:title" content="Accessibilità – Pizza Lampo Terni">
+  <meta property="og:description" content="Come rendiamo il sito di Pizza Lampo facile da usare per tutti e come segnalare un problema.">
+  <meta property="og:url" content="https://www.pizzalampoterni.it/accessibilita">
+  <meta property="og:image" content="https://www.pizzalampoterni.it/img/og-pizza-lampo.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/icon-180.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="fonts/anton.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=31">
+</head>
+<body>
+<a class="salta-al-contenuto" href="#contenuto">Vai al contenuto</a>
+
+<header class="intestazione">
+  <div class="contenitore intestazione__barra">
+    <a class="intestazione__logo" href="index.html" aria-label="Pizza Lampo – torna alla home">
+      <img src="img/logo-320.webp" width="320" height="244" alt="Logo Pizza Lampo, pizza da asporto">
+    </a>
+    <nav class="navigazione" id="navigazione" aria-label="Menu principale">
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="menu.html">Menu</a></li>
+        <li><a href="chi-siamo.html">Chi siamo</a></li>
+        <li><a href="foto.html">Foto</a></li>
+        <li><a href="dove-siamo.html">Dove siamo</a></li>
+      </ul>
+      <div class="navigazione__extra">
+        <a class="pulsante pulsante--arancio" href="menu.html">Ordina online</a>
+        <a class="pulsante pulsante--contorno" href="account.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Il mio account</a>
+        <a class="pulsante pulsante--contorno" href="tel:+390744461582" data-telefono><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Chiama</a>
+      </div>
+    </nav>
+    <div class="intestazione__azioni">
+      <a class="intestazione__account" href="account.html" aria-label="Il mio account" data-link-account><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></a>
+      <a class="pulsante pulsante--arancio intestazione__chiama" href="menu.html">Ordina online</a>
+    </div>
+    <button class="pulsante-menu" type="button" aria-expanded="false" aria-controls="navigazione" aria-label="Apri il menu"><span></span></button>
+  </div>
+</header>
+
+<main id="contenuto">
+  <section class="testata">
+    <div class="contenitore">
+      <div class="tacche tacche--anim" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="occhiello">Per tutti</p>
+      <h1>Accessibilità</h1>
+      <p>Vogliamo che chiunque riesca a ordinare.</p>
+    </div>
+    <div class="lampino-testata lampino-vola"><svg class="lampino" viewBox="0 0 100 140" aria-hidden="true"><path d="M30 70 Q16 64 12 50" stroke="#FFD23F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M72 62 Q86 58 90 44" stroke="#FFD23F" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M60 4 L16 78 H44 L34 132 L84 54 H56 Z" fill="#FFD23F" stroke="#0E1630" stroke-width="4" stroke-linejoin="round"/><circle cx="37" cy="68" r="3.2" fill="#FF8A6B"/><circle cx="65" cy="65" r="3.2" fill="#FF8A6B"/><g class="eyes"><ellipse cx="44" cy="60" rx="4" ry="5.5" fill="#0E1630"/><ellipse cx="58" cy="58" rx="4" ry="5.5" fill="#0E1630"/><circle cx="45.4" cy="58" r="1.3" fill="#fff"/><circle cx="59.4" cy="56" r="1.3" fill="#fff"/></g><path d="M45 70 Q51 77 58 69" stroke="#0E1630" stroke-width="3" fill="none" stroke-linecap="round"/></svg></div>
+  </section>
+
+  <section class="sezione"><div class="contenitore testo-legale">
+
+    <p class="piccolo">Ultimo aggiornamento: 26 dicembre 2026.</p>
+    <h2>Cosa abbiamo fatto</h2>
+    <ul><li>Il sito si usa anche solo con la tastiera e con i lettori di schermo.</li><li>I testi si ingrandiscono con il telefono o il browser.</li><li>Le animazioni si fermano: con il tasto pausa, o da sole se nel telefono hai scelto «riduci movimento».</li><li>Le immagini importanti hanno una descrizione.</li></ul>
+    <p>Prendiamo come riferimento le linee guida WCAG 2.1, livello AA. Il controllo lo facciamo noi con strumenti automatici: qualche punto può ancora sfuggire.</p>
+    <h2>Hai trovato un ostacolo?</h2>
+    <p>Dillo a noi: Telefono <a href="tel:+390744461582">0744 461582</a>, email <a href="mailto:eaglecompanysrls1@gmail.com">eaglecompanysrls1@gmail.com</a>. Al telefono puoi anche ordinare direttamente, allo stesso prezzo.</p>
+
+  </div></section>
+</main>
+
+<footer class="piede">
+  <div class="contenitore">
+    <div class="piede__griglia">
+      <div>
+        <a class="piede__logo" href="index.html"><img src="img/logo-320.webp" width="320" height="244" alt="Pizza Lampo" loading="lazy"></a>
+        <p>Pizza da asporto a Terni.<br>A conduzione familiare da circa 25 anni.</p>
+      </div>
+      <div>
+        <h3>Dove siamo</h3>
+        <address>Via Mentana, 32/A<br>05100 Terni (TR)</address>
+        <p><a href="tel:+390744461582" data-telefono data-mostra-numero>0744 461582</a><br>
+        <a href="mailto:eaglecompanysrls1@gmail.com" data-email>eaglecompanysrls1@gmail.com</a></p>
+      </div>
+      <div>
+        <h3>Pagine</h3>
+        <ul>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="chi-siamo.html">Chi siamo</a></li>
+          <li><a href="foto.html">Foto</a></li>
+          <li><a href="dove-siamo.html">Dove siamo e contatti</a></li>
+          <li><a href="https://share.google/dyxHJTzcALgBbcPX9" target="_blank" rel="noopener">Recensioni su Google</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="piede__fondo">
+      <p class="piede__legale">© <span data-anno>2026</span> Pizza Lampo · P.IVA 01735880559 · Via Mentana, 32/A, 05100 Terni (TR) · Tutti i diritti riservati</p>
+      <p class="piede__norme"><a href="privacy.html">Privacy</a> <a href="cookie.html">Cookie</a> <a href="condizioni.html">Condizioni di vendita</a> <a href="recesso.html">Recedere dal contratto qui</a> <a href="garanzia.html">Garanzia legale</a> <a href="accessibilita.html">Accessibilità</a></p>
+    </div>
+  </div>
+  <p class="gigante" data-gigante aria-hidden="true">Pizza Lampo</p>
+</footer>
+
+<div class="barra-mobile">
+  <a class="pulsante pulsante--arancio" href="tel:+390744461582" data-telefono><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Chiama</a>
+  <a class="pulsante pulsante--rosso" href="menu.html">Ordina online</a>
+</div>
+
+<script src="js/dati.js?v=31" defer></script>
+<script src="js/main.js?v=31" defer></script>
+</body>
+</html>

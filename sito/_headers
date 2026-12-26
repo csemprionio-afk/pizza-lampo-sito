@@ -23,3 +23,7 @@
 /admin*
   X-Robots-Tag: noindex
   Cache-Control: no-store
+
+/promo*
+  X-Robots-Tag: noindex
+  Cache-Control: no-store

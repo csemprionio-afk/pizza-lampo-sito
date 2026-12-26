@@ -134,9 +134,9 @@ MODULO_DATI = """      <div class="campo"><label for="c-nome">Nome e cognome</la
       <div class="campo"><label for="c-tel">Telefono</label><input id="c-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" enterkeyhint="done" placeholder="es. 333 123 4567" required maxlength="20"><small>Serve per l'ordine: ti chiamiamo se c'è un problema.</small></div>
       <div class="campo campo--consenso"><input id="c-privacy" name="privacy" type="checkbox" required><label for="c-privacy">Ho letto l'<a href="privacy.html" target="_blank">informativa privacy</a>.</label></div>
       <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
-        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, via <strong>email</strong></label></div>
-        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
-        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi da «Il mio account». Dai 14 anni in su.</p>
+        <div class="campo campo--consenso"><input id="c-mkt" name="marketing" type="checkbox"><label for="c-mkt">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="c-mkt-tel" name="marketingTel" type="checkbox"><label for="c-mkt-tel">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>SMS o WhatsApp</strong></label></div>
+        <p class="piccolo">Per ordinare non serve. Vale 24 mesi; lo togli quando vuoi da «Il mio account» o rispondendo STOP. Dai 14 anni in su.</p>
       </fieldset>
       <button class="pulsante pulsante--rosso pulsante--largo" type="submit">Salva e continua """ + I_FRECCIA + """</button>
       <p class="modulo__esito" role="alert"></p>
@@ -166,7 +166,8 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
         <a class="pulsante pulsante--rosso" href="menu.html">Vai al menu {I_FRECCIA}</a>
       </div>
       <div class="totale" data-blocco-totale><span>Totale</span><strong data-totale-ordine>€ 0,00</strong></div>
-      <label class="campo"><span>Note (allergie, taglio…)</span><textarea data-note maxlength="300" rows="2"></textarea></label>
+      <label class="campo"><span>Note (es. ben cotta, già tagliata)</span><textarea data-note maxlength="300" rows="2"></textarea></label>
+      <p class="piccolo">Hai un'allergia? Non scriverla qui: chiamaci prima di ordinare, <a href="tel:{TEL_LINK}">{TEL}</a>.</p>
     </section>
 
     <section class="passo" aria-labelledby="passo-2">
@@ -215,6 +216,7 @@ ordina = testa("Il tuo ordine – Pizza Lampo Terni", "Completa il tuo ordine da
         <h2>Ci vediamo alle <span data-f-ora></span></h2>
         <p class="fatto__codice">Il tuo numero<br><strong data-f-num></strong></p>
         <p data-f-msg></p>
+        <button class="link" type="button" data-f-salva>Salva la conferma sul telefono</button>
       </div>
       <div data-f-no hidden>
         <p class="occhiello">Ordine non accettato</p>
@@ -290,9 +292,9 @@ account = testa("Il mio account – Pizza Lampo Terni", "Accedi o registrati per
           <div class="campo"><label for="p-email">Email</label><input id="p-email" type="email" data-u-email-campo readonly aria-describedby="p-email-nota"><small id="p-email-nota">È quella del tuo account Google.</small></div>
           <div class="campo"><label for="p-tel">Telefono</label><input id="p-tel" name="telefono" type="tel" autocomplete="tel" inputmode="tel" required maxlength="20"></div>
           <fieldset class="consensi"><legend>Offerte e novità <span>(facoltativo)</span></legend>
-        <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Sì, via <strong>email</strong></label></div>
-        <div class="campo campo--consenso"><input id="p-mkt-tel" name="marketingTel" type="checkbox"><label for="p-mkt-tel">Sì, sul <strong>telefono</strong> (SMS o WhatsApp)</label></div>
-        <p class="piccolo">Per ordinare non serve. Cambi idea quando vuoi: togli la spunta e salva. Dai 14 anni in su.</p>
+        <div class="campo campo--consenso"><input id="p-mkt" name="marketing" type="checkbox"><label for="p-mkt">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>email</strong></label></div>
+        <div class="campo campo--consenso"><input id="p-mkt-tel" name="marketingTel" type="checkbox"><label for="p-mkt-tel">Sì, voglio ricevere offerte e novità di Pizza Lampo via <strong>SMS o WhatsApp</strong></label></div>
+        <p class="piccolo">Per ordinare non serve. Vale 24 mesi; lo togli quando vuoi: togli la spunta e salva, o rispondi STOP. Dai 14 anni in su.</p>
       </fieldset>
           <button class="pulsante pulsante--rosso" type="submit">Salva</button>
           <p class="modulo__esito" role="status"></p>

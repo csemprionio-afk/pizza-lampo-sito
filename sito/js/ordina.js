@@ -145,6 +145,14 @@
 
   var fatto = document.querySelector("[data-fatto]");
   var lento = 0;
+  function salvaConferma(o) {
+    var d = window.PIZZA_LAMPO || {}, g = function (t) { return new Date(t).toLocaleDateString("it-IT", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); };
+    var t = ["PIZZA LAMPO - CONFERMA D'ORDINE", "", "Numero di ritiro: " + (o.num || ""), "Ritiro: " + g(o.due) + " alle " + F.ora(o.due), "Ordine inviato: " + g(o.at || Date.now()) + (o.at ? " alle " + F.ora(o.at) : ""), "Cliente: " + (o.nome || ""), ""];
+    (o.righe || []).forEach(function (r) { var m = (r.gusti || []).concat(C.modifiche ? C.modifiche(r) : []); t.push((+r.q || 1) + " x " + r.n + (m.length ? " (" + m.join(", ") + ")" : "") + (r.nota ? " - " + r.nota : "")); });
+    if (o.note) t.push("Note: " + o.note);
+    t.push("", "Totale: " + F.euro(o.totale != null ? o.totale : o.totaleStimato || 0) + ", IVA compresa. Si paga al ritiro.", "", "Venditore: Pizza Lampo, Via Mentana 32/A, 05100 Terni (TR), P.IVA 01735880559", "Telefono 0744 461582, email " + (d.email || ""), "", "Cibo preparato al momento: il recesso di 14 giorni non si applica (art. 59 Codice del consumo).", "Vale la garanzia legale di conformità.", "Condizioni di vendita: https://pizza-lampo.pages.dev/condizioni");
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + t.join("\r\n")], { type: "text/plain;charset=utf-8" })); a.download = "ordine-pizza-lampo-" + (o.num || "conferma") + ".txt"; document.body.appendChild(a); a.click(); a.remove();
+  }
   function mostraRisposta(o) {
     var f = function (s) { return fatto.querySelector(s); };
     var stati = ["nuovo", "accettato", "in_forno", "pronto", "ritirato"], idx = stati.indexOf(o.stato);
@@ -162,6 +170,8 @@
       f("[data-f-ora]").textContent = F.ora(o.due);
       f("[data-f-msg]").textContent = o.stato === "pronto" ? "La tua pizza è pronta: ti aspettiamo!" : o.stato === "ritirato" ? "Ritirato. Buon appetito!" : (o.totale != null ? "Paghi " + F.euro(o.totale) + " al ritiro." : "Paghi al ritiro.") + " In sala guarda lo schermo: ti chiamiamo con il numero " + (o.num || "") + ".";
     }
+    /* conferma da conservare (art. 51, comma 7, Codice del consumo: supporto durevole) */
+    var sv = f("[data-f-salva]"); if (sv) sv.onclick = function () { salvaConferma(o); };
     /* annullare dal sito: solo finché la pizza non è in preparazione (decide la cassa) */
     var ab = f("[data-f-annulla-box]"), am = f("[data-f-annulla-msg]"), bt = f("[data-f-annulla]");
     if (ab) {

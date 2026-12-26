@@ -1670,3 +1670,11 @@ details summary { cursor: pointer; font-weight: 800; }
 .voce__prezzo { justify-self: start; align-self: center; padding-top: 0; }
 .voce .pulsante-aggiungi { align-self: center; }
 @media (max-width: 380px) { .voce { gap: .5rem .7rem; } .voce__foto, .voce__foto canvas, .voce__foto img { width: 80px; height: 80px; } }
+
+/* v31 – pagine legali e piede */
+.legale-dati { margin: 1rem 0 1.4rem; display: grid; gap: .1rem; } .legale-dati div { display: grid; gap: .15rem 1.4rem; padding: .75rem 0; border-bottom: 1px solid var(--crema-scuro); } .legale-dati dt { font-weight: 800; } .legale-dati dd { margin: 0; }
+.legale-dati em { font-style: normal; font-size: .92rem; opacity: .85; }
+@media (min-width: 700px) { .legale-dati div { grid-template-columns: 11rem 1fr; } }
+.testo-legale li { margin-bottom: .4rem; } .avviso-ue { width: 100%; height: auto; }
+.piede__norme { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; } .piede__norme a { display: inline-block; padding: .45rem 0; }
+.in-breve li strong, .in-breve li strong:first-child { display: inline; font: inherit; font-weight: 800; color: inherit; margin: 0; }

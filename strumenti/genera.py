@@ -11,7 +11,7 @@ MAPS = "https://www.google.com/maps/search/?api=1&query=Pizza+Lampo+Via+Mentana+
 MAPS_EMBED = "https://www.google.com/maps?q=Pizza+Lampo+Via+Mentana+32%2FA+Terni&output=embed"
 RECENSIONI = "https://share.google/dyxHJTzcALgBbcPX9"
 PIVA, EMAIL = "01735880559", "eaglecompanysrls1@gmail.com"
-VER = "30"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
+VER = "31"   # cambia a ogni pubblicazione: i browser riscaricano CSS e JS
 
 # ---------- icone ----------
 I_TEL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
@@ -149,7 +149,7 @@ PIEDE = f"""
     </div>
     <div class="piede__fondo">
       <p class="piede__legale">© <span data-anno>2026</span> Pizza Lampo · P.IVA {PIVA} · {VIA}, {CAP} {CITTA} (TR) · Tutti i diritti riservati</p>
-      <p><a href="privacy.html">Privacy</a> · <a href="cookie.html">Cookie</a> · <a href="condizioni.html">Condizioni di vendita</a></p>
+      <p class="piede__norme"><a href="privacy.html">Privacy</a> <a href="cookie.html">Cookie</a> <a href="condizioni.html">Condizioni di vendita</a> <a href="recesso.html">Recedere dal contratto qui</a> <a href="garanzia.html">Garanzia legale</a> <a href="accessibilita.html">Accessibilità</a></p>
     </div>
   </div>
   <p class="gigante" data-gigante aria-hidden="true">Pizza Lampo</p>
@@ -280,7 +280,7 @@ home = testa("Pizza Lampo Terni – Pizza al forno a legna da asporto | Ordina o
       <div class="contenitore orizzontale__testa">
         <p class="occhiello">Dal nostro forno</p>
         <h2 id="titolo-classiche" data-rimescola>Le classiche</h2>
-        <p class="orizzontale__sotto">Ingredienti da togliere o aggiungere, come in pizzeria. <small>Immagini illustrative.</small></p>
+        <p class="orizzontale__sotto">Ingredienti da togliere o aggiungere, come in pizzeria. <small>Immagini illustrative, in parte create con IA.</small></p>
       </div>
       <div class="orizzontale__binario" data-binario>
 {carte_html}
@@ -345,7 +345,7 @@ home = testa("Pizza Lampo Terni – Pizza al forno a legna da asporto | Ordina o
         <p class="voto__fonte"><span data-conta="108">108</span> recensioni su Google</p>
         <a class="pulsante pulsante--arancio" href="{RECENSIONI}" target="_blank" rel="noopener">Leggi le recensioni {I_FRECCIA}</a>
       </div>
-      <div class="recensioni" aria-label="Alcune recensioni dei clienti">
+      <div class="recensioni" role="group" tabindex="0" aria-label="Alcune recensioni dei clienti">
         <figure class="recensione rivela">
           <div class="recensione__stelle" aria-label="5 stelle su 5">★★★★★</div>
           <blockquote>«Una delle più buone pizze a Terni, leggera, croccante, ottimi ingredienti! Da anni una garanzia!»</blockquote>
@@ -495,7 +495,7 @@ dove = testa("Dove siamo e contatti – Pizza Lampo, Via Mentana 32/A Terni",
           <div class="campo"><label for="contatto">Email o telefono</label><input id="contatto" name="contatto" type="text" autocomplete="email" required></div>
           <div class="campo"><label for="messaggio">Messaggio</label><textarea id="messaggio" name="messaggio" required></textarea></div>
           <div class="campo-trappola" aria-hidden="true"><label for="sito">Lascia vuoto</label><input id="sito" name="sito" type="text" tabindex="-1" autocomplete="off"></div>
-          <div class="campo campo--consenso"><input id="consenso" name="consenso" type="checkbox" required><label for="consenso">Ho letto l'<a href="privacy.html">informativa privacy</a> e acconsento all'uso dei miei dati per ricevere una risposta.</label></div>
+          <div class="campo campo--consenso"><input id="consenso" name="consenso" type="checkbox" required><label for="consenso">Ho letto l'<a href="privacy.html">informativa privacy</a>.</label></div>
           <button class="pulsante pulsante--rosso" type="submit">Invia messaggio {I_FRECCIA}</button>
           <p class="modulo__esito" role="status" aria-live="polite"></p>
         </form>
@@ -573,6 +573,7 @@ scrivi("cookie.html", cookie)
 
 exec(open(QUI + "/parte_v5.py").read())
 exec(open(QUI + "/parte_v8.py").read())
+exec(open(QUI + "/parte_norme.py").read())
 
 # ================= 404 (percorsi assoluti: viene mostrata su qualsiasi indirizzo) =================
 e404 = testa("Pagina non trovata – Pizza Lampo", "Questa pagina non esiste.", "404").replace('href="css/', 'href="/css/').replace('href="fonts/', 'href="/fonts/').replace('href="img/', 'href="/img/').replace('href="favicon', 'href="/favicon').replace('href="site.', 'href="/site.')
@@ -589,13 +590,10 @@ for a in ('src="img/', 'src="js/'):
     e404 = e404.replace(a, a.replace('="', '="/'))
 for h, _ in NAV:
     e404 = e404.replace(f'href="{h}"', f'href="/{h}"')
-e404 = e404.replace('href="/index.html"', 'href="/"').replace('href="privacy.html"', 'href="/privacy.html"').replace('href="cookie.html"', 'href="/cookie.html"').replace('href="dove-siamo.html"', 'href="/dove-siamo.html"').replace('href="menu.html"','href="/menu.html"').replace('href="chi-siamo.html"','href="/chi-siamo.html"')
+e404 = e404.replace('href="/index.html"', 'href="/"').replace('href="privacy.html"', 'href="/privacy.html"').replace('href="cookie.html"', 'href="/cookie.html"').replace('href="recesso.html"', 'href="/recesso.html"').replace('href="garanzia.html"', 'href="/garanzia.html"').replace('href="accessibilita.html"', 'href="/accessibilita.html"').replace('href="dove-siamo.html"', 'href="/dove-siamo.html"').replace('href="menu.html"','href="/menu.html"').replace('href="chi-siamo.html"','href="/chi-siamo.html"')
 scrivi("404.html", e404)
 
 # ================= file tecnici =================
-pagine = [("", "1.0"), ("menu", "0.9"), ("chi-siamo", "0.7"), ("foto", "0.6"), ("dove-siamo", "0.9"), ("condizioni", "0.3"), ("privacy", "0.2"), ("cookie", "0.2")]
-scrivi("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-       + "".join(f"  <url><loc>{SITO}/{p}</loc><priority>{pr}</priority></url>\n" for p, pr in pagine) + "</urlset>\n")
 scrivi("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /ordina\nDisallow: /admin\n\nSitemap: {SITO}/sitemap.xml\n")
 scrivi("site.webmanifest", json.dumps({"name": "Pizza Lampo Terni", "short_name": "Pizza Lampo", "lang": "it",
        "start_url": "/", "display": "standalone", "background_color": "#BE1A1F", "theme_color": "#BE1A1F",
